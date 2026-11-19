@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Découvrir de la musique — Mon Espace Musique</title>
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#fff;color:#202538;font:16px/1.6 system-ui}
+main{max-width:1000px;margin:auto;padding:24px 18px 60px}h1{font-size:clamp(30px,5vw,46px);line-height:1.15}
+a{color:#65458d}button,input{font:inherit;min-height:44px;padding:10px 14px;border:1px solid #bcc3d4;border-radius:12px;background:#fff;color:inherit}
+button{cursor:pointer}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #c5b4f3;outline-offset:3px}
+.searchbar{display:flex;gap:10px;flex-wrap:wrap}.searchbar input{flex:1;min-width:200px}
+.sources{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.sources button[aria-pressed=true]{background:#c5b4f3;color:#191527}
+.card{border:1px solid #bcc3d4;border-radius:16px;padding:16px;margin:14px 0;background:#fff}
+.meta,.small{font-size:14px;color:#50586b}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+audio{width:100%;margin-top:10px}.status{min-height:28px}.notice{padding:14px;border-radius:12px;background:#f2eff9}
+@media(max-width:600px){main{padding:18px 14px 45px}.searchbar button{width:100%}}
+</style></head>
+<body><main>
+<a href="./">← Retour à Mon Espace Musique</a>
+<h1>Découvrir de la musique</h1>
+<p>Une recherche dans plusieurs catalogues publics, sans compte développeur ni abonnement.</p>
+<div class="searchbar"><input id="query" type="search" maxlength="100" placeholder="Artiste, titre, genre ou ambiance…" aria-label="Rechercher de la musique"><button id="search">Rechercher</button></div>
+<div class="sources" role="group" aria-label="Sources de recherche">
+<button type="button" data-source="all" aria-pressed="true">Toutes les sources</button>
+<button type="button" data-source="commons" aria-pressed="false">Wikimedia Commons</button>
+<button type="button" data-source="archive" aria-pressed="false">Internet Archive</button>
+<button type="button" data-source="youtube" aria-pressed="false">YouTube</button>
+</div>
+<p class="notice">Les licences et les droits sont affichés quand les catalogues fournissent une information exploitable. Vérifiez toujours les conditions sur la fiche originale avant de réutiliser ou télécharger un morceau. YouTube sert ici à découvrir et écouter dans son lecteur officiel, pas à extraire l’audio.</p>
+<p id="status" class="status" role="status" aria-live="polite">Saisissez une recherche pour commencer.</p>
+<section id="results" aria-live="polite"></section>
+<script>
+'use strict';
+(()=>{
+const $=id=>document.getElementById(id);
+let source='all',busy=false;
+const audioExtensions=/\.(mp3|m4a|aac|flac|ogg|oga|opus|wav|aiff|mid|midi)(?:$|[?#])/i;
+function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function link(url,label){const a=node('a','',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
+function card(title,description,origin){const c=node('article','card');c.append(node('h2','',title),node('p','meta',description),node('p','small',origin));return c}
+async function json(url){const r=await fetch(url,{headers:{Accept:'application/json'}});if(!r.ok)throw Error('Réponse '+r.status);return r.json()}
+async function commonsSearch(q){
+ const p=new URLSearchParams({action:'query',generator:'search',gsrsearch:'filetype:audio '+q,gsrnamespace:'6',gsrlimit:'12',prop:'imageinfo',iiprop:'url|mime|extmetadata',iiextmetadatafilter:'LicenseShortName|Artist|LicenseUrl|UsageTerms',format:'json',origin:'*'});
+ const data=await json('https://commons.wikimedia.org/w/api.php?'+p);
+ return Object.values(data.query?.pages||{}).map(page=>{
+  const info=page.imageinfo?.[0],meta=info?.extmetadata||{};
+  if(!info||!String(info.mime||'').startsWith('audio/'))return null;
+  const license=meta.LicenseShortName?.value||'Licence non précisée';
+  const licenseUrl=meta.LicenseUrl?.value||'';
+  const artist=(meta.Artist?.value||'').replace(/<[^>]*>/g,' ').trim();
+  return {title:page.title.replace(/^File:/,''),artist,license,licenseUrl,url:info.url,page:info.descriptionurl,source:'Wikimedia Commons'};
+ }).filter(x=>x&&x.url&&x.licenseUrl);
+}
+async function archiveSearch(q){
+ const p=new URLSearchParams({q:'mediatype:audio AND licenseurl:* AND ('+q+')',fl:'identifier,title,creator,year,licenseurl',rows:'8',page:'1',output:'json'});
+ const data=await json('https://archive.org/advancedsearch.php?'+p);
+ const docs=data.response?.docs||[];
+ const items=await Promise.all(docs.slice(0,6).map(async doc=>{
+  try{
+   const m=await json('https://archive.org/metadata/'+encodeURIComponent(doc.identifier));
+   const license=m.metadata?.licenseurl||doc.licenseurl;
+   if(!license)return null;
+   const files=(m.files||[]).filter(f=>f.name&&audioExtensions.test(f.name)&&!f.name.includes('__ia_thumb')&&!f.source?.includes('derivative'));
+   const file=files.find(f=>f.source==='original')||files[0];
+   if(!file)return null;
+   return {title:doc.title||m.metadata?.title||doc.identifier,artist:doc.creator||m.metadata?.creator||'Artiste non indiqué',license,year:doc.year||'',url:'https://archive.org/download/'+encodeURIComponent(doc.identifier)+'/'+file.name.split('/').map(encodeURIComponent).join('/'),page:'https://archive.org/details/'+encodeURIComponent(doc.identifier),source:'Internet Archive'};
+  }catch{return null}
+ }));
+ return items.filter(Boolean);
+}
+function renderYouTube(q){
+ const c=card('Résultats YouTube','Ouvrir la recherche dans YouTube. La lecture se fait sur YouTube.','YouTube · recherche officielle dans un nouvel onglet');
+ c.append(link('https://www.youtube.com/results?search_query='+encodeURIComponent(q),'Voir les résultats YouTube'));
+ $('results').append(c);
+}
+function render(items){
+ const root=$('results');root.replaceChildren();
+ if(!items.length){root.append(node('p','card','Aucun résultat exploitable avec une licence affichée pour cette recherche. Essayez un autre terme.'));return}
+ items.forEach(item=>{
+  const c=card(item.title,(item.artist||'Artiste non indiqué')+(item.year?' · '+item.year:''),item.source);
+  c.append(node('p','meta','Licence : '+item.license));
+  if(item.licenseUrl)c.append(link(item.licenseUrl,'Lire la licence'));
+  c.append(node('span','', ' · '),link(item.page,'Fiche originale'));
+  if(item.url){
+   const a=node('audio');a.controls=true;a.preload='none';a.src=item.url;a.setAttribute('aria-label','Écouter '+item.title);c.append(a);
+   const actions=node('div','actions');actions.append(link(item.url,'Ouvrir le fichier audio'));c.append(actions);
+  }
+  root.append(c);
+ });
+}
+async function search(){
+ const q=$('query').value.trim();
+ if(!q){$('status').textContent='Saisissez un titre, un artiste, un genre ou une ambiance.';return}
+ if(busy)return;busy=true;$('search').disabled=true;$('status').textContent='Recherche en cours…';$('results').replaceChildren();
+ try{
+  const jobs=[];
+  if(source==='all'||source==='commons')jobs.push(commonsSearch(q).then(x=>({kind:'commons',items:x})).catch(e=>({kind:'commons',error:e})));
+  if(source==='all'||source==='archive')jobs.push(archiveSearch(q).then(x=>({kind:'archive',items:x})).catch(e=>({kind:'archive',error:e})));
+  if(source==='youtube')renderYouTube(q);
+  const responses=await Promise.all(jobs);
+  const results=responses.flatMap(x=>x.items||[]);
+  render(results);
+  const failures=responses.filter(x=>x.error).map(x=>x.kind);
+  $('status').textContent=results.length+' résultat(s) avec une licence renseignée.'+(failures.length?' Source(s) momentanément indisponible(s) : '+failures.join(', ')+'.':'');
+  if(source==='all')renderYouTube(q);
+ }catch(e){$('status').textContent='La recherche a échoué : '+e.message}
+ finally{busy=false;$('search').disabled=false}
+}
+$('search').addEventListener('click',search);
+$('query').addEventListener('keydown',e=>{if(e.key==='Enter')search()});
+document.querySelectorAll('[data-source]').forEach(b=>b.addEventListener('click',()=>{
+ source=b.dataset.source;
+ document.querySelectorAll('[data-source]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ if($('query').value.trim())search();
+}));
+})();
+</script></section></main></body></html>
