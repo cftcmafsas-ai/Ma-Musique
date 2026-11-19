@@ -4,6 +4,6 @@
 
 [[redirects]]
   from = "/"
-  to = "/home.html"
-  status = 302
+  to = "/index.html"
+  status = 200
   force = true
