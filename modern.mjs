@@ -34,6 +34,12 @@ body.mem-dark .mem-nav{background:rgba(18,20,32,.93)!important;border-top-color:
 a{color:#5b3b89;text-decoration:none;font-weight:600}
 body.mem-dark a{color:#d3bcff}
 a:hover{text-decoration:underline}
+/* Lecteur prioritaire sur la navigation fixe : le bouton Fermer reste accessible. */
+.player{z-index:100!important;bottom:calc(74px + env(safe-area-inset-bottom))!important;max-height:65dvh!important;overflow-y:auto!important}
+#player-open{z-index:101!important;bottom:calc(86px + env(safe-area-inset-bottom))!important}
+dialog#appearance{position:fixed!important;inset:50% auto auto 50%!important;transform:translate(-50%,-50%)!important;width:min(92vw,520px)!important;max-height:85dvh!important;overflow-y:auto!important;margin:0!important;background:var(--mem-panel,#fff)!important;color:var(--mem-text,#202538)!important}
+dialog#appearance::backdrop{background:rgba(18,20,32,.58)!important;backdrop-filter:blur(4px)}
+dialog#appearance .actions{display:flex;flex-wrap:wrap;gap:10px}
 audio{width:100%!important;border-radius:14px!important}
 iframe{width:100%!important;aspect-ratio:16/9;border:0!important;border-radius:var(--mem-radius)!important;box-shadow:var(--mem-shadow)!important}
 dialog#mem-appearance-dialog{border:0!important;border-radius:24px!important;padding:24px!important;box-shadow:0 24px 70px rgba(20,22,38,.28)!important}
