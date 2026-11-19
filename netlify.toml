@@ -1,9 +1,9 @@
 [build]
-  command = "node build.mjs && node popup.mjs && node modern.mjs"
+  command = "node build.mjs && node popup.mjs && node modern.mjs && node backend.mjs"
   publish = "dist"
 
 [[redirects]]
   from = "/"
-  to = "/index.html"
-  status = 200
+  to = "/home.html"
+  status = 302
   force = true
