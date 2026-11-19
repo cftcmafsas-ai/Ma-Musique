@@ -1,5 +1,5 @@
 [build]
-  command = "node build.mjs && node popup.mjs"
+  command = "node build.mjs && node popup.mjs && node modern.mjs"
   publish = "dist"
 
 [[redirects]]
