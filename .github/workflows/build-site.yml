@@ -23,7 +23,7 @@ jobs:
       - name: Vérifier les ressources et la fenêtre Apparence
         run: |
           test -s dist/index.html
-          test -s dist/home.html
+          test -s dist/musique.html
           test -s dist/playlists.html
           test -s dist/youtube.html
           test -s dist/radio.html
