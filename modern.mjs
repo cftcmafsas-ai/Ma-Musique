@@ -4,7 +4,8 @@ const css=`
 :root{--mem-radius:18px;--mem-shadow:0 10px 30px rgba(31,35,58,.08);--mem-accent:#c5b4f3;--mem-accent-ink:#241d38;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
 body{margin:0 auto!important;background:linear-gradient(180deg,#fbfaff 0%,#f5f4fb 100%)!important;color:#202538!important;line-height:1.55}
 body.mem-dark{background:linear-gradient(180deg,#101218 0%,#161823 100%)!important;color:#f4f3fa!important;--mem-shadow:0 12px 32px rgba(0,0,0,.35)}
-main,.wrap,.container,.content{max-width:1080px;margin:0 auto;padding:24px 18px 120px!important}\nsection,article{box-sizing:border-box}
+main,.wrap,.container,.content{max-width:1080px;margin:0 auto;padding:24px 18px 120px!important}
+section,article{box-sizing:border-box}
 h1,h2,h3{line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
 h1{font-size:clamp(30px,7vw,44px);font-weight:800}
 h2{font-size:clamp(23px,5vw,31px);font-weight:750}
