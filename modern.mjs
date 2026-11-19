@@ -2,9 +2,9 @@ import {readFile,writeFile} from 'node:fs/promises';
 import {Script} from 'node:vm';
 const css=`
 :root{--mem-radius:18px;--mem-shadow:0 10px 30px rgba(31,35,58,.08);--mem-accent:#c5b4f3;--mem-accent-ink:#241d38;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
-body{margin:0!important;background:linear-gradient(180deg,#fbfaff 0%,#f5f4fb 100%)!important;color:#202538!important;line-height:1.55}
+body{margin:0 auto!important;background:linear-gradient(180deg,#fbfaff 0%,#f5f4fb 100%)!important;color:#202538!important;line-height:1.55}
 body.mem-dark{background:linear-gradient(180deg,#101218 0%,#161823 100%)!important;color:#f4f3fa!important;--mem-shadow:0 12px 32px rgba(0,0,0,.35)}
-main,.wrap,.container,.content,section,article{max-width:1080px;margin:0 auto;padding:24px 18px 120px!important}
+main,.wrap,.container,.content{max-width:1080px;margin:0 auto;padding:24px 18px 120px!important}\nsection,article{box-sizing:border-box}
 h1,h2,h3{line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
 h1{font-size:clamp(30px,7vw,44px);font-weight:800}
 h2{font-size:clamp(23px,5vw,31px);font-weight:750}
@@ -42,7 +42,7 @@ dialog#mem-appearance-dialog{border:0!important;border-radius:24px!important;pad
 .mem-swatch{display:flex!important;align-items:center;gap:10px;width:100%!important;min-height:52px!important;border-radius:15px!important}
 .mem-dot{width:22px!important;height:22px!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.10)}
 .mem-swatch[aria-pressed=true]{outline:3px solid rgba(118,83,156,.45)!important;outline-offset:2px}
-@media(max-width:420px){main,.wrap,.container,.content,section,article{padding:18px 14px 118px!important}.card,.appearance,.notice,.empty,.player,article,fieldset,.hero{padding:17px!important;border-radius:16px!important}}
+@media(max-width:420px){main,.wrap,.container,.content{padding:18px 14px 118px!important}.card,.appearance,.notice,.empty,.player,article,fieldset,.hero{padding:17px!important;border-radius:16px!important}}
 `;
 const html=await readFile('dist/common-ui.css','utf8');
 await writeFile('dist/common-ui.css',html+css);
