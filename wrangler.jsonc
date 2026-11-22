@@ -1,7 +1,5 @@
 {
-  // Nom du site chez Cloudflare (doit rester identique au Worker existant)
   "name": "mon-espace-musique",
   "compatibility_date": "2026-11-01",
-  // Dossier du site : la racine du dépôt (index.html, youtube.html)
-  "assets": { "directory": "./" }
+  "assets": { "directory": "./dist" }
 }
