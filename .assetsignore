@@ -1,5 +1,0 @@
-# Fichiers de configuration à ne pas publier sur le site
-wrangler.jsonc
-.assetsignore
-README.md
-netlify.toml
