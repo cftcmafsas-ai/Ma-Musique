@@ -1,0 +1,11 @@
+{
+  "name": "mon-espace-musique",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs && node popup.mjs && node modern.mjs && node backend.mjs && echo \"/ /home.html 302\" > dist/_redirects"
+  },
+  "devDependencies": {
+    "wrangler": "^3.0.0"
+  }
+}
