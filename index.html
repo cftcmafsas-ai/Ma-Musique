@@ -1268,23 +1268,7 @@ $('youtube-load-link').onclick=()=>{
  row.append(title,actions);$('youtube-results').append(row);
  render();
 };
-const savedYoutubeKey=getYoutubeKey();
-youtubeKeyInput.value=savedYoutubeKey;
-if(savedYoutubeKey)lockYoutubeKey();
-youtubeSaveButton.onclick=()=>{
- const key=youtubeKeyInput.value.trim();
- if(!key){$('youtube-status').textContent='Collez votre clé API avant de l’enregistrer.';return}
- try{localStorage.setItem(youtubeStoreKey,key);lockYoutubeKey();$('youtube-status').textContent='Clé API enregistrée.'}
- catch(error){$('youtube-status').textContent='Impossible d’enregistrer la clé dans ce navigateur.'}
-};
-youtubeEditButton.onclick=()=>{
- const password=prompt('Pour modifier la clé API, saisissez le mot de passe autorisé dans votre configuration.');
- if(password===null)return;
- fetch('/api/youtube-edit-auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password})})
-  .then(response=>response.json().then(data=>({ok:response.ok,data})))
-  .then(result=>{if(result.ok&&result.data.authorized===true)unlockYoutubeKey();else $('youtube-status').textContent=result.data.error||'Mot de passe refusé.'})
-  .catch(()=>$('youtube-status').textContent='Vérification impossible.');
-};
+
 
 /* JAMENDO : écoute MP3 et contrôle strict du droit de téléchargement */
 function getJamendoKey(){
