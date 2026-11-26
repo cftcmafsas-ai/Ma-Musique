@@ -20,7 +20,8 @@
         installButton.hidden = true;
         return;
       }
-      const isAppleMobile = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const isAppleMobile = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       if (isAppleMobile) {
         alert('Pour installer Mon Espace Musique : ouvrez cette page dans Safari, touchez Partager, puis « Sur l’écran d’accueil ».');
       } else if (window.matchMedia('(display-mode: standalone)').matches) {
