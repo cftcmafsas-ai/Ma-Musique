@@ -1095,7 +1095,7 @@ function renderYoutubePlaylistFavorites(){
  const empty=box.querySelector('.empty');
  if(empty)empty.remove();
  const heading=document.createElement('h2');
- heading.textContent='Playlists YouTube favorites';
+ heading.textContent='Playlists YouTube';
  box.append(heading);
  saved.forEach(item=>{
   const row=document.createElement('article');
@@ -1260,20 +1260,62 @@ $('youtube-search').onclick = searchYouTube;
 $('youtube-query').onkeydown = event => {
  if(event.key === 'Enter') searchYouTube();
 };
-$('youtube-load-link').onclick=()=>{
+async function getYoutubePlaylistDetails(id){
+ const key=getYoutubeKey();
+ if(!key)return null;
+ const params=new URLSearchParams({part:'snippet,status,contentDetails',id,key});
+ const response=await fetch('https://www.googleapis.com/youtube/v3/playlists?'+params.toString());
+ let data={};
+ try{data=await response.json()}catch{}
+ if(response.status===404 || (response.ok && !(data.items||[]).length)){
+  throw new Error('Playlist introuvable ou inaccessible : elle a peut-être été supprimée, rendue privée ou son accès est limité.');
+ }
+ if(!response.ok){
+  const reason=data.error?.errors?.[0]?.reason||'';
+  if(response.status===403 && reason.toLowerCase().includes('quota')){
+   throw new Error('Quota de vérification YouTube dépassé. Réessayez plus tard.');
+  }
+  throw new Error(data.error?.message||'YouTube n’a pas permis de vérifier cette playlist.');
+ }
+ const item=data.items[0],snippet=item.snippet||{};
+ if(snippet.title==='Private video' || snippet.title==='Private playlist'){
+  throw new Error('Cette playlist est privée et ne peut pas être chargée ici.');
+ }
+ return {
+  id,title:snippet.title||'Playlist YouTube',
+  channel:snippet.channelTitle||'',
+  thumbnail:(snippet.thumbnails&&(snippet.thumbnails.maxres||snippet.thumbnails.high||snippet.thumbnails.medium||snippet.thumbnails.default)||{}).url||''
+ };
+}
+$('youtube-load-link').onclick=async()=>{
  const id=parseYoutubePlaylistId($('youtube-playlist-url').value);
- if(!id){$('youtube-status').textContent='Lien invalide : collez une URL YouTube contenant un identifiant de playlist (list=…).';return}
- const item=addYoutubePlaylist({id,title:'Playlist YouTube'});
- if(!item)return;
- $('youtube-status').textContent='Playlist enregistrée. Vous pouvez l’écouter et l’ajouter aux favoris.';
- $('youtube-results').replaceChildren();
- const row=document.createElement('article');row.className='result';
- const title=document.createElement('strong');title.textContent=item.title;
- const actions=document.createElement('div');actions.className='actions';
- actions.append(makeButton('▶ Écouter',()=>playYouTubePlaylist(item)));
- actions.append(makeButton(youtubePlaylistFavorites.has(id)?'Retirer des favoris':'Ajouter aux favoris',()=>toggleYoutubePlaylistFavorite(item)));
- row.append(title,actions);$('youtube-results').append(row);
- render();
+ const status=$('youtube-status');
+ if(!id){status.textContent='Lien invalide : collez une URL YouTube contenant un identifiant de playlist (list=…).';return}
+ status.textContent='Vérification de la playlist…';
+ $('youtube-load-link').disabled=true;
+ try{
+  let details=null;
+  if(getYoutubeKey()){
+   try{details=await getYoutubePlaylistDetails(id)}
+   catch(error){status.textContent=error.message||'Impossible de vérifier cette playlist.';return}
+  }
+  const item=addYoutubePlaylist(details||{id,title:'Playlist YouTube'});
+  if(!item){status.textContent='Impossible d’enregistrer cette playlist.';return}
+  status.textContent=details
+   ?'Playlist vérifiée et enregistrée. Vous pouvez l’écouter ou l’ajouter aux favoris.'
+   :'Lien enregistré. Sans clé API, les informations et la disponibilité de la playlist ne peuvent pas être vérifiées avant la lecture.';
+  const box=$('youtube-results');box.replaceChildren();
+  const row=document.createElement('article');row.className='result';
+  if(item.thumbnail){const image=document.createElement('img');image.src=item.thumbnail;image.alt='Miniature : '+item.title;row.append(image)}
+  const info=document.createElement('div');info.className='result-info';
+  const title=document.createElement('strong');title.textContent=item.title;
+  const channel=document.createElement('p');channel.className='small';channel.textContent=item.channel||'Playlist YouTube';
+  const actions=document.createElement('div');actions.className='actions';
+  actions.append(makeButton('▶ Écouter',()=>playYouTubePlaylist(item)));
+  actions.append(makeButton(youtubePlaylistFavorites.has(id)?'Retirer des favoris':'Ajouter aux favoris',()=>toggleYoutubePlaylistFavorite(item)));
+  info.append(title,channel,actions);row.append(info);box.append(row);
+  render();
+ }finally{$('youtube-load-link').disabled=false}
 };
 
 
