@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'mon-espace-musique-shell-v2';
+const CACHE_NAME = 'mon-espace-musique-shell-v3';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -35,33 +35,38 @@ self.addEventListener('fetch', event => {
   if (url.pathname.startsWith('/api/')) return;
 
   if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request).then(response => {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
         if (response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put('/index.html', copy));
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put('/index.html', response.clone());
         }
         return response;
-      }).catch(() => caches.match('/index.html'))
-    );
+      } catch (_) {
+        return (await caches.match('/index.html')) ||
+          new Response('Application indisponible hors connexion.', {
+            status: 503,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+          });
+      }
+    })());
     return;
   }
 
-  event.respondWith(
-    caches.match(request).then(cached => {
-      if (cached) return cached;
-      return fetch(request).then(response => {
-        if (response.ok && (
-          request.destination === 'script' ||
-          request.destination === 'style' ||
-          request.destination === 'image' ||
-          request.destination === 'manifest'
-        )) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
-        }
-        return response;
-      });
-    })
-  );
+  event.respondWith((async () => {
+    const cached = await caches.match(request);
+    if (cached) return cached;
+    const response = await fetch(request);
+    if (response.ok && (
+      request.destination === 'script' ||
+      request.destination === 'style' ||
+      request.destination === 'image' ||
+      request.destination === 'manifest'
+    )) {
+      const cache = await caches.open(CACHE_NAME);
+      await cache.put(request, response.clone());
+    }
+    return response;
+  })());
 });
