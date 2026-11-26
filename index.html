@@ -326,7 +326,7 @@ dialog::backdrop{background:#0006}
   </div>
   <div class="actions">
    <button id="jamendo-save">Enregistrer le Client ID</button>
-   <button id="jamendo-clear">Effacer le Client ID</button>
+   <button id="jamendo-edit" hidden>Modifier le Client ID</button>
   </div>
   <div class="field">
    <label for="jamendo-query">Rechercher sur Jamendo</label>
@@ -402,6 +402,21 @@ dialog::backdrop{background:#0006}
  <div class="actions">
   <button id="youtube-password-confirm" class="primary" type="button">Vérifier</button>
   <button id="youtube-password-cancel" type="button">Annuler</button>
+ </div>
+</dialog>
+
+<dialog id="jamendo-password-dialog" aria-labelledby="jamendo-password-title">
+ <h2 id="jamendo-password-title">Autorisation de modification</h2>
+ <p>Saisissez votre mot de passe pour déverrouiller le Client ID Jamendo.</p>
+ <div class="field">
+  <label for="jamendo-edit-password">Mot de passe</label>
+  <input id="jamendo-edit-password" type="password" autocomplete="current-password"
+   placeholder="Votre mot de passe">
+ </div>
+ <p id="jamendo-password-status" class="small" role="status" aria-live="polite"></p>
+ <div class="actions">
+  <button id="jamendo-password-confirm" class="primary" type="button">Vérifier</button>
+  <button id="jamendo-password-cancel" type="button">Annuler</button>
  </div>
 </dialog>
 
@@ -1024,25 +1039,91 @@ function getJamendoKey(){
  try{return localStorage.getItem(jamendoStoreKey) || '';}
  catch(error){return '';}
 }
-$('jamendo-key').value = getJamendoKey();
+const jamendoKeyInput = $('jamendo-key');
+const jamendoSaveButton = $('jamendo-save');
+const jamendoEditButton = $('jamendo-edit');
 
-$('jamendo-save').onclick = () => {
- const key = $('jamendo-key').value.trim();
+function lockJamendoKey(){
+ jamendoKeyInput.disabled = true;
+ jamendoSaveButton.hidden = true;
+ jamendoEditButton.hidden = false;
+}
+
+function unlockJamendoKey(){
+ jamendoKeyInput.disabled = false;
+ jamendoSaveButton.hidden = false;
+ jamendoEditButton.hidden = true;
+ jamendoKeyInput.focus();
+ jamendoKeyInput.select();
+}
+
+const savedJamendoKey = getJamendoKey();
+jamendoKeyInput.value = savedJamendoKey;
+if(savedJamendoKey){
+ lockJamendoKey();
+}
+
+jamendoSaveButton.onclick = () => {
+ const key = jamendoKeyInput.value.trim();
  if(!key){
   $('jamendo-status').textContent = 'Collez votre Client ID Jamendo avant de l’enregistrer.';
   return;
  }
  try{
   localStorage.setItem(jamendoStoreKey,key);
-  $('jamendo-status').textContent = 'Client ID enregistré localement.';
+  jamendoKeyInput.value = key;
+  lockJamendoKey();
+  $('jamendo-status').textContent = 'Client ID enregistré et verrouillé dans ce navigateur.';
  }catch(error){
   $('jamendo-status').textContent = 'Impossible d’enregistrer le Client ID dans ce navigateur.';
  }
 };
-$('jamendo-clear').onclick = () => {
- try{localStorage.removeItem(jamendoStoreKey);}catch(error){}
- $('jamendo-key').value = '';
- $('jamendo-status').textContent = 'Client ID effacé.';
+
+const jamendoPasswordDialog = $('jamendo-password-dialog');
+const jamendoPasswordInput = $('jamendo-edit-password');
+const jamendoPasswordStatus = $('jamendo-password-status');
+
+jamendoEditButton.onclick = () => {
+ jamendoPasswordInput.value = '';
+ jamendoPasswordStatus.textContent = '';
+ jamendoPasswordDialog.showModal();
+ jamendoPasswordInput.focus();
+};
+
+$('jamendo-password-cancel').onclick = () => jamendoPasswordDialog.close();
+
+$('jamendo-password-confirm').onclick = async () => {
+ const password = jamendoPasswordInput.value;
+ if(!password){
+  jamendoPasswordStatus.textContent = 'Saisissez votre mot de passe.';
+  return;
+ }
+ jamendoPasswordStatus.textContent = 'Vérification en cours…';
+ try{
+  const response = await fetch('/api/jamendo-edit-auth',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({password})
+  });
+  const result = await response.json();
+  if(!response.ok || result.authorized !== true){
+   jamendoPasswordStatus.textContent = result.error || 'Mot de passe refusé.';
+   jamendoPasswordInput.select();
+   return;
+  }
+  jamendoPasswordDialog.close();
+  unlockJamendoKey();
+  $('jamendo-status').textContent = 'Mot de passe accepté. Vous pouvez modifier votre Client ID.';
+ }catch(error){
+  jamendoPasswordStatus.textContent = 'Impossible de vérifier le mot de passe. Réessayez.';
+ }
+};
+
+jamendoPasswordInput.onkeydown = event => {
+ if(event.key === 'Enter'){
+  event.preventDefault();
+  $('jamendo-password-confirm').click();
+ }
 };
 
 function renderJamendoResults(items){
