@@ -1,6 +1,6 @@
 # Compte rendu — Mon Espace Musique
 
-Dernière mise à jour : 26 novembre 2026
+Dernière mise à jour : 26 novembre 2026 — session de modernisation
 
 ## Périmètre de travail
 - Dépôt : `cftcmafsas-ai/mon-espace-musique`
@@ -14,7 +14,7 @@ Dernière mise à jour : 26 novembre 2026
 - Derniers changements réalisés sur cette branche :
   - séparation des secrets d'édition YouTube et Jamendo dans `worker.mjs`, avec compatibilité temporaire avec l'ancien secret commun ;
   - ajout de ce compte rendu ;
-  - ajout des liens internes « Radios » et « YouTube » dans la navigation de `index.html` (YouTube ne renvoie plus vers le site externe).
+  - ajout des liens internes « Radios » et « YouTube » dans la navigation de `index.html` (YouTube ne renvoie plus vers le site externe) ;\n  - refonte transversale de `modern.css` pour harmoniser les six espaces, les formulaires, les cartes, la navigation, les lecteurs et l’affichage mobile ;\n  - ajout d’une sauvegarde locale IndexedDB dans `index.html` : fichiers audio importés, favoris et playlist sont restaurés après fermeture/réouverture du navigateur lorsque le stockage est autorisé.
 - Aucun déploiement Cloudflare n'a été lancé.
 
 ## Éléments déjà présents
@@ -32,7 +32,7 @@ Dernière mise à jour : 26 novembre 2026
 - Pas de `package.json` à la racine ; aucun workflow GitHub Actions de déploiement Cloudflare n'a été trouvé aux emplacements usuels vérifiés.
 - `bibliotheque.html` charge Supabase et `mem-backend.js`. En revanche, `index.html` ne charge pas ce backend : il faut décider si la connexion et les données Supabase doivent aussi protéger/synchroniser le lecteur principal avant de l'ajouter, car cela pourrait modifier le parcours d'ouverture.
 - L'ancien script `popup.mjs` ajoute un bouton Apparence dans la navigation du haut lorsqu'il est exécuté. Ne pas l'exécuter tel quel : le dock flottant de `index.html` respecte déjà la disposition demandée.
-- Les données du lecteur principal (pistes, favoris, playlist et titres hors connexion) sont conservées en mémoire JavaScript ; aucune base IndexedDB n'est présente. Les clés API et le thème sont, eux, enregistrés localement.
+- Le lecteur principal utilise maintenant IndexedDB pour sauvegarder localement les fichiers audio choisis, les favoris, la playlist et les références de téléchargements Jamendo. Les fichiers audio personnels sont restaurés depuis le stockage local de l’appareil lorsque le navigateur l’autorise. Les téléchargements Jamendo restent des téléchargements gérés par le navigateur et ne sont pas garantis comme fichiers intégrés à l’application. Les clés API et le thème sont, eux, enregistrés localement.
 - Le bouton Jamendo « Télécharger pour hors connexion » déclenche un téléchargement navigateur, mais la liste hors connexion est en mémoire et le fichier audio n'est pas encore conservé dans un stockage interne persistant garanti.
 - Le service worker met en cache les pages et ressources de l'application, pas les fichiers audio distants.
 
@@ -46,7 +46,7 @@ Dernière mise à jour : 26 novembre 2026
 7. Vérifier les variables secrètes du Worker : `YOUTUBE_EDIT_PASSWORD` et, si souhaité, `JAMENDO_EDIT_PASSWORD`.
 
 ## Déploiement
-Aucun déploiement Cloudflare n'a été déclenché. Les changements sont enregistrés sur GitHub, branche `modernisation-pwa-cloudflare` uniquement. Le site officiel et `main` restent intacts.
+Aucun déploiement Cloudflare n'a été déclenché. Les changements sont enregistrés sur GitHub, branche `modernisation-pwa-cloudflare` uniquement. Le relooking et la sauvegarde IndexedDB sont donc présents dans le code de la branche, mais ne seront visibles sur l’URL du Worker qu’après publication par le propriétaire du compte Cloudflare. Le site officiel et `main` restent intacts.
 
 ## Reprise après interruption
 Reprendre sur `modernisation-pwa-cloudflare`, relire ce fichier, puis continuer les points « À terminer / vérifier ». Ne pas basculer sur un autre dépôt ou hébergeur.
