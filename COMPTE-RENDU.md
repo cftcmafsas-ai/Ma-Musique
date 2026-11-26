@@ -9,7 +9,7 @@ Dernière mise à jour : 26 novembre 2026
 - Règle impérative : ne pas modifier `main`, le site officiel, ni Vercel. Aucun déploiement n'est effectué depuis GitHub sans accès autorisé au compte Cloudflare.
 
 ## État GitHub vérifié après les dernières modifications
-- Branche `modernisation-pwa-cloudflare` : 31 commits en avance sur `main`, 0 en retard.
+- La branche est en avance sur `main` et n'a aucun commit en retard (le nombre exact est à revérifier à chaque reprise).
 - `main` n'a pas été modifiée.
 - Derniers changements réalisés sur cette branche :
   - séparation des secrets d'édition YouTube et Jamendo dans `worker.mjs`, avec compatibilité temporaire avec l'ancien secret commun ;
