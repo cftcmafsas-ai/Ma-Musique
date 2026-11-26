@@ -2,46 +2,54 @@
 
 Dernière mise à jour : 26 novembre 2026
 
-## Périmètre et règles
+## Cadre à respecter
 - Dépôt : `cftcmafsas-ai/mon-espace-musique`
 - Branche de travail : `modernisation-pwa-cloudflare`
-- Hébergement cible : Worker Cloudflare existant `mon-espace-musique`
-- Ne pas modifier `main), le site officiel, ni déployer sur Vercel.
-- Le propriétaire du compte s'occupe de Cloudflare ; aucun déploiement n'a été lancé depuis cette session.
+- Hébergement prévu : Worker Cloudflare existant `mon-espace-musique`
+- Ne pas modifier `main), le site officiel ou un autre dépôt.
+- Ne pas utiliser Vercel. Le propriétaire s'occupe lui-même de Cloudflare.
+- Aucun déploiement n'a été effectué depuis cette session.
 
-## Changements enregistrés sur la branche
-- `modern.css` : nouvelle couche de design commune, avec palette violet/lavande, fonds doux, cartes, formulaires, navigation, boutons, lecteurs, dialogues et adaptations mobiles.
-- `index.html` : les liens Radios et YouTube pointent vers les pages internes ; ajout d'une persistance IndexedDB pour les fichiers audio importés, favoris, playlist et références de titres hors connexion. Les fichiers audio personnels sont restaurés sur le même navigateur/appareil lorsque IndexedDB est disponible.
-- `worker.mjs` : authentifications YouTube et Jamendo séparées par secrets dédiés, avec compatibilité temporaire de l'ancien secret commun pour Jamendo.
-- `popup.mjs` : le bouton Apparence est désormais ajouté dans un conteneur flottant au lieu de la navigation supérieure.
-- `modern.mjs` : styles du conteneur flottant ajoutés au CSS généré par ce script.
-- `COMPTE-RENDU.md) : suivi de reprise.
+## Travail réalisé — harmonie visuelle
+- Refonte de `modern.css` : une seule feuille de style commune, avec palette lavande/violet, fonds doux, typographie, cartes, champs, boutons, lecteurs, fenêtres, ombres, arrondis et adaptations mobiles.
+- Suppression du chevauchement des deux anciennes couches CSS qui se contredisaient.
+- Harmonisation des pages secondaires avec un en-tête de marque commun utilisant le logo R déjà présent sur le site.
+- Ajout d'une navigation commune entre Accueil, Lecteur, Bibliothèque, Playlists, Radios et YouTube sur les cinq pages secondaires.
+- Harmonisation des cartes de la page d'accueil ; les anciennes cartes sombres sont remplacées par des cartes claires cohérentes avec le reste.
+- La palette et le mode clair/sombre du lecteur principal continuent de piloter les variables de couleurs utilisées par la feuille commune.
+- Les pages chargent directement `/modern.css`, servi depuis la racine par le Worker Cloudflare.
 
-## Limites importantes connues
-- Les changements GitHub ne sont pas visibles sur l'URL publique tant que la branche n'est pas publiée sur le Worker Cloudflare.
-- Le relooking de `modern.css` est partagé par les pages qui le chargent ; il reste à vérifier visuellement sur le Worker réel, sur mobile et ordinateur.
-- La sauvegarde IndexedDB du lecteur principal ne synchronise pas les données entre appareils ou comptes. Les liens audio distants peuvent expirer ou être indisponibles.
-- Les téléchargements Jamendo restent des téléchargements déclenchés par le navigateur ; les fichiers Jamendo ne sont pas encore intégrés dans le stockage audio interne persistant.
-- Le service worker met en cache les pages et ressources de l'application, pas tous les flux audio.
-- L'icône PWA `app-icon.svg` reste provisoire. Le logo d'en-tête utilise le fichier distant `logos.JPG` ; l'icône exacte avec le logo R fourni doit encore être validée.
-- `popup.mjs` et `modern.mjs` sont des scripts de génération qui écrivent dans `dist/`. Le Worker configuré dans `wrangler.jsonc` sert la racine `./`. Il faut confirmer le chemin de construction réellement utilisé avant de compter sur les sorties `dist/`.
-- `bibliotheque.html` utilise Supabase et `mem-backend.js`, tandis que le lecteur principal `index.html` garde sa propre bibliothèque locale. La synchronisation des deux espaces n'est pas encore réalisée.
-- Les pages secondaires (playlists, radios, YouTube, bibliothèque) ont leurs propres scripts et fonctions. Elles nécessitent des tests réels ; le style commun ne garantit pas à lui seul que chaque fonction est correcte.
+## Travail fonctionnel déjà enregistré
+- `index.html) : persistance IndexedDB des fichiers audio importés, favoris, playlist et références Jamendo, avec restauration sur le même appareil/navigateur lorsque le stockage est disponible.
+- Liens internes Radios et YouTube dans la navigation du lecteur principal.
+- `popup.mjs) : bouton Apparence déplacé dans un conteneur flottant sur les pages compatibles.
+- `worker.mjs) : secrets YouTube et Jamendo séparés, avec compatibilité temporaire de l'ancien secret commun pour Jamendo.
+- `service-worker.js) : mise en cache de l'application pour les ouvertures hors connexion (les flux audio externes ne sont pas mis en cache).
+- `COMPTE-RENDU.md) : suivi de reprise actualisé.
 
-## Vérifications techniques déjà faites
-- `wrangler.jsonc` désigne `worker.mjs` comme Worker et les fichiers statiques de la racine comme ressources.
-- Le JavaScript intégré à `index.html` a passé un contrôle de syntaxe après l'ajout d'IndexedDB.
-- `main) n'a pas été modifiée par ce travail.
-- Vercel n'a pas été supprimé des autorisations GitHub : cela nécessite une action dans les paramètres d'intégration GitHub, non disponible par les outils de modification de fichiers.
-- Aucun déploiement Cloudflare ou Vercel n'a été effectué.
+## Vérifications effectuées
+- Contrôle de syntaxe réussi pour les scripts intégrés des six pages : index, accueil, bibliothèque, playlists, radios et YouTube.
+- Vérification des références locales HTML : aucune ressource locale manquante détectée parmi les fichiers de l'application.
+- Vérification de la feuille CSS : accolades équilibrées et ancienne couche de styles en doublon supprimée.
+- Vérification de `wrangler.jsonc) : le Worker utilise `worker.mjs` et sert les fichiers statiques depuis la racine `./`.
+- `main) n'a pas été modifiée.
+- Pas de déploiement ni de test visuel sur l'URL Cloudflare : ces vérifications nécessitent la publication Cloudflare par le propriétaire.
 
-## Prochaines étapes
-1. Confirmer le vrai processus de construction et vérifier si les scripts `modern.mjs` / `popup.mjs` sont utilisés.
-2. Tester l'ajout, la restauration, la lecture et la suppression de fichiers audio via IndexedDB.
-3. Vérifier les six espaces et corriger les défauts visuels ou fonctionnels page par page.
-4. Synchroniser, si souhaité, le lecteur principal avec Supabase sans rendre la connexion obligatoire à l'ouverture.
-5. Remplacer l'icône PWA provisoire par le logo R exact dans le cercle noir/violet.
-6. Effectuer les tests finaux sur le Worker Cloudflare après publication par le propriétaire du compte.
+## Limites et problèmes restant à traiter
+- Le logo R exact est utilisé dans les en-têtes, mais l'icône PWA `app-icon.svg` reste provisoire : il faut disposer du fichier logo validé pour la remplacer sans approximation.
+- Le lecteur principal et la page Bibliothèque Supabase sont deux espaces distincts ; leurs morceaux ne sont pas encore synchronisés.
+- Les playlists, favoris radio et morceaux du lecteur utilisent des stockages locaux distincts ; ils ne sont pas synchronisés entre appareils.
+- Les pages secondaires ont besoin de tests d'utilisation réels après publication, notamment import/export de playlists, lecture radio et YouTube.
+- `modern.mjs) et `popup.mjs) génèrent des fichiers dans `dist/`, alors que le Worker sert la racine `./`. Ces sorties de génération ne sont donc pas considérées comme le chemin actif. La feuille `modern.css` est, elle, chargée directement depuis la racine.
+- `backend.mjs) écrit également dans `dist/`. Le processus de build complet devra être clarifié avant de s'appuyer sur ces sorties.
+- Vercel n'a pas été retiré des autorisations GitHub : cette permission se gère dans les intégrations GitHub et n'est pas accessible par les outils de modification de fichiers.
 
-## Reprise après interruption
-Reprendre sur `modernisation-pwa-cloudflare`, relire ce compte rendu, et ne pas basculer sur un autre dépôt ou hébergeur. Ne pas toucher à `main), au site officiel, à Vercel ou au Worker Cloudflare.
+## Prochaine suite
+1. Continuer l'audit fonctionnel des pages et corriger les erreurs réelles trouvées.
+2. Contrôler les interactions du lecteur, les imports/exports, les radios, YouTube et la bibliothèque.
+3. Clarifier le processus de build pour qu'il corresponde au Worker Cloudflare qui sert la racine.
+4. Après publication par le propriétaire sur Cloudflare, contrôler le rendu réel sur téléphone et ordinateur.
+5. Remplacer l'icône PWA provisoire dès que le logo exact validé est disponible.
+
+## Reprise
+Reprendre exclusivement sur `modernisation-pwa-cloudflare`, relire ce fichier et poursuivre les corrections sans toucher à `main), au site officiel, à Vercel ou au Worker Cloudflare.
