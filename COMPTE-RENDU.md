@@ -38,6 +38,8 @@ Dernière mise à jour : 26 novembre 2026
 - Syntaxe JavaScript vérifiée après les dernières modifications pour les six pages HTML, `mem-backend.js`, `pwa.js` et `service-worker.js`.
 - Tests d'import réussis sur des exemples JSON et M3U, ainsi que sur un JSON invalide (rejet attendu).
 - Tests statiques du correctif : syntaxe de `index.html` validée, aucun identifiant HTML dupliqué, iframe YouTube unique dans la fenêtre du lecteur, synchronisation `Ajouts du lecteur` testée avec un stockage local simulé.
+- Test simulé de synchronisation avec une playlist déjà existante : celle-ci est conservée et les ajouts YouTube/Jamendo apparaissent dans `Ajouts du lecteur` avec leur lien d'origine.
+- Syntaxe de `playlists.html`, `youtube.html` et `service-worker.js` revérifiée après les changements.
 - Paramètres Jamendo contrôlés par rapport à la documentation officielle : `search` pour la recherche générale et `type` pour inclure singles et titres d'album.
 - Vérification des références aux identifiants HTML : aucune référence statique manquante détectée dans les six pages et les scripts communs.
 - Accolades de `modern.css` équilibrées.
