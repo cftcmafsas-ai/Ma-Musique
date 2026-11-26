@@ -2,56 +2,57 @@
 
 Dernière mise à jour : 26 novembre 2026
 
-## Cadre à respecter
+## Périmètre à respecter
 - Dépôt : `cftcmafsas-ai/mon-espace-musique`
 - Branche de travail : `modernisation-pwa-cloudflare`
 - Hébergement prévu : Worker Cloudflare existant `mon-espace-musique`
 - Ne pas modifier `main), le site officiel ou un autre dépôt.
-- Ne pas utiliser Vercel. Le propriétaire s'occupe lui-même de Cloudflare.
-- Aucun déploiement n'a été effectué depuis cette session.
+- Aucun déploiement Cloudflare n'est effectué par l'assistant.
+- Aucun travail Vercel n'est entrepris.
 
-## Travail réalisé — harmonie visuelle
-- Refonte de `modern.css` : une seule feuille de style commune, avec palette lavande/violet, fonds doux, typographie, cartes, champs, boutons, lecteurs, fenêtres, ombres, arrondis et adaptations mobiles.
-- Suppression du chevauchement des deux anciennes couches CSS qui se contredisaient.
-- Harmonisation des pages secondaires avec un en-tête de marque commun utilisant le logo R déjà présent sur le site.
-- Remise en ordre du HTML : les en-têtes et menus communs sont maintenant placés dans le corps de page, après la fermeture correcte de `head`.
-- Ajout d'une navigation commune entre Accueil, Lecteur, Bibliothèque, Playlists, Radios et YouTube sur les cinq pages secondaires.
-- Harmonisation des cartes de la page d'accueil ; les anciennes cartes sombres sont remplacées par des cartes claires cohérentes avec le reste.
-- La palette et le mode clair/sombre du lecteur principal continuent de piloter les variables de couleurs utilisées par la feuille commune.
-- Les pages chargent directement `/modern.css`, servi depuis la racine par le Worker Cloudflare.
+## Harmonisation visuelle enregistrée
+- Refonte de `modern.css` : identité lavande/violette, fonds doux, typographie, cartes, champs, boutons, lecteurs, fenêtres, ombres, arrondis et adaptations mobiles.
+- Suppression de l'ancienne superposition de styles qui se contredisaient.
+- En-tête commun des pages secondaires avec le logo R déjà présent sur le site.
+- Navigation cohérente entre Accueil, Lecteur, Bibliothèque, Playlists, Radios et YouTube.
+- Réorganisation du HTML afin que les en-têtes et navigations communs soient dans le corps des pages.
+- Les boutons Apparence et Lecteur du lecteur principal restent dans le dock flottant en bas à droite, hors navigation principale.
+- Le panneau de couleurs de l'accueil ne s'ouvre plus automatiquement au chargement ; son bouton flottant reste disponible.
+- Les pages chargent directement `/modern.css` depuis la racine servie par le Worker.
 
-## Travail fonctionnel déjà enregistré
-- `index.html) : persistance IndexedDB des fichiers audio importés, favoris, playlist et références Jamendo, avec restauration sur le même appareil/navigateur lorsque le stockage est disponible.
-- Liens internes Radios et YouTube dans la navigation du lecteur principal.
-- `popup.mjs) : bouton Apparence déplacé dans un conteneur flottant sur les pages compatibles.
-- `worker.mjs) : secrets YouTube et Jamendo séparés, avec compatibilité temporaire de l'ancien secret commun pour Jamendo.
-- `service-worker.js) : mise en cache de l'application pour les ouvertures hors connexion (les flux audio externes ne sont pas mis en cache).
-- `COMPTE-RENDU.md) : suivi de reprise actualisé.
+## Améliorations fonctionnelles
+- `index.html` : sauvegarde IndexedDB des fichiers audio importés, favoris, playlist et références Jamendo ; restauration sur le même appareil/navigateur lorsque le stockage est disponible.
+- `playlists.html` : import JSON/TXT/M3U/M3U8 et tentative d'import Demus ; validation des formats, limites de taille et de contenu ; import d'un lot préparé avant son ajout pour éviter les imports partiels.
+- `bibliotheque.html` : validation des titres et liens HTTPS, meilleure gestion des erreurs de création/renommage/suppression, export contrôlé et import de sauvegarde validé (taille, structure, limites et liens).
+- `bibliotheque.html` et `mem-backend.js` : les opérations lancées lors d'un changement de session Supabase sont différées hors du rappel d'authentification afin d'éviter un risque de blocage.
+- `mem-backend.js` : le client Supabase est initialisé avant le code de la page Bibliothèque ; les noms de playlists sont affichés avec `textContent`.
+- `radio.html) : recherche Radio Browser, lecture des flux HTTPS et favoris conservés localement.
+- `youtube.html) : lecture intégrée à partir d'un lien vidéo YouTube ; aucun téléchargement proposé.
+- `worker.mjs` : secrets de modification YouTube et Jamendo séparés, avec compatibilité temporaire de l'ancien secret commun pour Jamendo.
+- `service-worker.js` : cache applicatif versionné pour les fichiers de l'application ; les flux audio externes et API ne sont pas mis en cache.
 
-## Vérifications effectuées
-- Contrôle de syntaxe réussi pour les scripts intégrés des six pages : index, accueil, bibliothèque, playlists, radios et YouTube, ainsi que `pwa.js` et `service-worker.js`.
-- Bibliothèque Supabase : correction de l'ordre de chargement (le client est initialisé avant le script de la page), rechargement des listes après connexion et remplacement de l'injection HTML des noms de playlists par une création DOM sûre.
-- Vérification des références locales HTML : aucune ressource locale manquante détectée parmi les fichiers de l'application.
-- Vérification de la feuille CSS : accolades équilibrées et ancienne couche de styles en doublon supprimée.
-- Vérification de `wrangler.jsonc) : le Worker utilise `worker.mjs` et sert les fichiers statiques depuis la racine `./`.
-- `main) n'a pas été modifiée.
-- Pas de déploiement ni de test visuel sur l'URL Cloudflare : ces vérifications nécessitent la publication Cloudflare par le propriétaire.
+## Contrôles effectués
+- Syntaxe JavaScript vérifiée après les dernières modifications pour les six pages HTML, `mem-backend.js), `pwa.js) et `service-worker.js).
+- Contrôle des principaux liens de navigation et de la structure de chargement des styles.
+- `wrangler.jsonc) confirme que le Worker sert les fichiers statiques depuis la racine `./`.
+- Le dépôt ne contient pas de `package.json` à sa racine. Les scripts `modern.mjs`, `popup.mjs` et `backend.mjs` écrivent dans `dist/` ; ils ne constituent donc pas le chemin actif tant que le processus de build n'est pas clarifié. Les pages actuellement modernisées chargent les fichiers racine directement.
+- Aucune vérification visuelle dans un vrai navigateur ni test de session Supabase, de flux radio ou de lecture YouTube n'a été possible dans cet environnement.
+- Aucun déploiement Cloudflare n'a été effectué. L'application publiée ne peut donc pas encore être déclarée testée.
 
-## Limites et problèmes restant à traiter
-- Le logo R exact est utilisé dans les en-têtes, mais l'icône PWA `app-icon.svg` reste provisoire : il faut disposer du fichier logo validé pour la remplacer sans approximation.
-- Le lecteur principal et la page Bibliothèque Supabase sont deux espaces distincts ; leurs morceaux ne sont pas encore synchronisés.
-- Les playlists, favoris radio et morceaux du lecteur utilisent des stockages locaux distincts ; ils ne sont pas synchronisés entre appareils.
-- Les pages secondaires ont besoin de tests d'utilisation réels après publication, notamment import/export de playlists, lecture radio et YouTube. Les opérations Supabase doivent aussi être testées avec une vraie session utilisateur.
-- `modern.mjs) et `popup.mjs) génèrent des fichiers dans `dist/`, alors que le Worker sert la racine `./`. Ces sorties de génération ne sont donc pas considérées comme le chemin actif. La feuille `modern.css` est, elle, chargée directement depuis la racine.
-- `backend.mjs) écrit également dans `dist/`. Le processus de build complet devra être clarifié avant de s'appuyer sur ces sorties.
-- Vercel n'a pas été retiré des autorisations GitHub : cette permission se gère dans les intégrations GitHub et n'est pas accessible par les outils de modification de fichiers.
+## Limites encore connues
+- `app-icon.svg` reste une icône provisoire : le logo R du site est utilisé dans les en-têtes, mais l'icône PWA ne doit pas être remplacée par une approximation. Il faudra disposer du logo validé dans un format adapté.
+- Le lecteur principal (stockage local IndexedDB) et la Bibliothèque Supabase sont deux espaces distincts ; leurs morceaux ne sont pas synchronisés.
+- Playlists, favoris radio et morceaux du lecteur utilisent des stockages distincts et ne sont pas synchronisés entre appareils.
+- Les téléchargements Jamendo autorisés sont téléchargés sur l'appareil selon les règles de la plateforme ; le cache applicatif ne transforme pas les flux externes en bibliothèque hors connexion intégrée.
+- Les opérations Supabase doivent être testées avec un vrai compte et les politiques de sécurité de la base.
+- Le rendu réel sur téléphone et ordinateur, ainsi que les tests des lecteurs et des imports, restent à effectuer après publication par le propriétaire sur Cloudflare.
 
-## Prochaine suite
-1. Continuer l'audit fonctionnel des pages et corriger les erreurs réelles trouvées.
-2. Contrôler les interactions du lecteur, les imports/exports, les radios, YouTube et la bibliothèque.
-3. Clarifier le processus de build pour qu'il corresponde au Worker Cloudflare qui sert la racine.
-4. Après publication par le propriétaire sur Cloudflare, contrôler le rendu réel sur téléphone et ordinateur.
-5. Remplacer l'icône PWA provisoire dès que le logo exact validé est disponible.
+## Suite nécessaire
+1. Faire publier cette branche par le propriétaire sur le Worker Cloudflare existant.
+2. Tester sur téléphone et ordinateur les six espaces, les fenêtres flottantes, les imports/exports, la lecture radio/YouTube et les sessions Supabase.
+3. Corriger les éventuels écarts constatés sur l'application réellement publiée.
+4. Remplacer l'icône PWA provisoire dès que le logo exact validé est disponible.
+5. Clarifier le processus de génération `dist/` avant de réactiver les anciens scripts de build.
 
 ## Reprise
-Reprendre exclusivement sur `modernisation-pwa-cloudflare`, relire ce fichier et poursuivre les corrections sans toucher à `main), au site officiel, à Vercel ou au Worker Cloudflare.
+Continuer exclusivement sur `modernisation-pwa-cloudflare), sans toucher à `main), au site officiel, à Vercel ni au Worker Cloudflare.
