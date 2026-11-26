@@ -834,6 +834,59 @@ $('prev').onclick = () => {
  }
  playQueueIndex((position - 1 + queue.length) % queue.length);
 };
+const progressInput = $('progress');
+const elapsedLabel = $('elapsed');
+const durationLabel = $('duration');
+const volumeInput = $('volume');
+
+function formatTime(seconds){
+ if(!Number.isFinite(seconds) || seconds < 0) return '0:00';
+ const minutes = Math.floor(seconds / 60);
+ const remaining = Math.floor(seconds % 60);
+ return minutes + ':' + String(remaining).padStart(2,'0');
+}
+
+function updateProgress(){
+ const duration = audio.duration;
+ const current = audio.currentTime || 0;
+ elapsedLabel.textContent = formatTime(current);
+ durationLabel.textContent = formatTime(duration);
+ if(Number.isFinite(duration) && duration > 0){
+  progressInput.value = String(Math.round((current / duration) * 1000));
+  progressInput.disabled = false;
+ }else{
+  progressInput.value = '0';
+  progressInput.disabled = true;
+ }
+ const canSeek = Boolean(audio.src) && Number.isFinite(duration) && duration > 0;
+ $('back-10').disabled = !audio.src;
+ $('forward-10').disabled = !canSeek;
+}
+
+audio.addEventListener('timeupdate',updateProgress);
+audio.addEventListener('loadedmetadata',updateProgress);
+audio.addEventListener('durationchange',updateProgress);
+audio.addEventListener('emptied',updateProgress);
+progressInput.addEventListener('input',() => {
+ if(Number.isFinite(audio.duration) && audio.duration > 0){
+  audio.currentTime = (Number(progressInput.value) / 1000) * audio.duration;
+ }
+});
+volumeInput.addEventListener('input',() => {
+ audio.volume = Number(volumeInput.value);
+ audio.muted = audio.volume === 0;
+});
+$('back-10').onclick = () => {
+ audio.currentTime = Math.max(0,audio.currentTime - 10);
+};
+$('forward-10').onclick = () => {
+ if(Number.isFinite(audio.duration)){
+  audio.currentTime = Math.min(audio.duration,audio.currentTime + 10);
+ }
+};
+audio.volume = Number(volumeInput.value);
+updateProgress();
+
 audio.onended = () => nextTrack(true);
 audio.onerror = () => say('Ce fichier ne peut pas être lu dans ce navigateur.');
 $('shuffle').onclick = function(){
