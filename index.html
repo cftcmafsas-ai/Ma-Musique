@@ -2,7 +2,10 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#c5b4f3">
+<link rel="apple-touch-icon" href="/app-icon.svg">
 <title>Mon Espace Musique</title>
 <style>
 :root{
@@ -131,6 +134,7 @@ dialog::backdrop{background:#0006}
 </nav>
 
 <div id="dock">
+ <button id="install-app" type="button">Installer</button>
  <button id="appearance-open" aria-haspopup="dialog">Apparence</button>
  <button id="player-open" aria-haspopup="dialog">Lecteur</button>
 </div>
@@ -1408,5 +1412,6 @@ render();
 view('home');
 })();
 </script>
+<script src="/app-pwa.js" defer></script>
 </body>
 </html>
