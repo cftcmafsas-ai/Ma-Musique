@@ -1,4 +1,4 @@
-const CACHE='mem-app-shell-v4';
+const CACHE='mem-app-shell-v5';
 const SHELL=['/','/index.html','/home.html','/bibliotheque.html','/playlists.html','/radio.html','/youtube.html','/manifest.webmanifest','/app-icon.svg','/pwa.css','/modern.css','/pwa.js','/mem-backend.js','/supabase-config.js'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('mem-app-shell-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()))});
