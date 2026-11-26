@@ -155,3 +155,13 @@ dialog::backdrop{background:rgba(19,14,29,.58);backdrop-filter:blur(6px)}
  .mem-page-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:20px}
  .mem-page-nav a{min-width:0;padding:8px 4px;font-size:13px}
 }
+/* En-tête de marque partagé par les espaces secondaires */
+.mem-page-brand{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 auto 24px;padding:4px 0 18px;text-align:left}
+.mem-page-brand img{width:58px;height:58px;object-fit:cover;border-radius:50%;padding:3px;border:2px solid #8b63d8;background:#171321;box-shadow:0 0 0 5px rgba(139,99,216,.10)}
+.mem-page-brand strong{display:block;color:var(--mem-ink);font-size:clamp(18px,3vw,24px);font-weight:850;letter-spacing:-.04em}
+.mem-page-brand span{display:block;color:var(--mem-muted);font-size:13px}
+nav[aria-label="Espaces musicaux"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px!important;margin:24px 0!important}
+nav[aria-label="Espaces musicaux"] a{display:block;padding:22px!important;border:1px solid var(--mem-line)!important;border-radius:20px!important;background:var(--mem-panel)!important;color:var(--mem-ink)!important;text-decoration:none!important;box-shadow:0 10px 28px rgba(39,28,65,.055);transition:transform .18s ease,box-shadow .18s ease}
+nav[aria-label="Espaces musicaux"] a:hover{transform:translateY(-3px);box-shadow:var(--mem-shadow)}
+nav[aria-label="Espaces musicaux"] a .small{display:block;margin-top:6px}
+@media(max-width:560px){nav[aria-label="Espaces musicaux"]{grid-template-columns:1fr}.mem-page-brand{justify-content:flex-start}}
