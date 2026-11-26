@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "Mon Espace Musique",
+  "short_name": "Mon Espace",
+  "description": "Votre bibliothèque musicale personnelle, vos playlists et vos découvertes.",
+  "lang": "fr-FR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#101018",
+  "theme_color": "#171321",
+  "icons": [
+    {
+      "src": "/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
