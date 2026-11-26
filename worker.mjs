@@ -19,7 +19,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.pathname === "/api/youtube-edit-auth") {
+    if (url.pathname === "/api/youtube-edit-auth" || url.pathname === "/api/jamendo-edit-auth") {
       if (request.headers.get("Origin") !== url.origin) {
         return json({ error: "Origine non autorisée." }, 403);
       }
