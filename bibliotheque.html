@@ -25,5 +25,5 @@
   $('backup-message').textContent=tracks.length+' titre(s) et '+playlists.length+' playlist(s) importés.';await load();
  }catch(err){$('backup-message').textContent=err.message||'Fichier de sauvegarde invalide.'}
  finally{e.target.value=''}
-};sb.auth.onAuthStateChange((event,session)=>{if(session?.user)load()});load();</script><script src="/pwa.js" defer></script>
+};sb.auth.onAuthStateChange((event,session)=>{if(session?.user)setTimeout(()=>{load().catch(error=>{$('playlists').textContent='Chargement impossible : '+error.message})},0)});load();</script><script src="/pwa.js" defer></script>
 </body></html>
