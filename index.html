@@ -390,6 +390,21 @@ dialog::backdrop{background:#0006}
  </p>
 </section>
 
+<dialog id="youtube-password-dialog" aria-labelledby="youtube-password-title">
+ <h2 id="youtube-password-title">Autorisation de modification</h2>
+ <p>Saisissez votre mot de passe pour déverrouiller la clé API YouTube.</p>
+ <div class="field">
+  <label for="youtube-edit-password">Mot de passe</label>
+  <input id="youtube-edit-password" type="password" autocomplete="current-password"
+   placeholder="Votre mot de passe">
+ </div>
+ <p id="youtube-password-status" class="small" role="status" aria-live="polite"></p>
+ <div class="actions">
+  <button id="youtube-password-confirm" class="primary" type="button">Vérifier</button>
+  <button id="youtube-password-cancel" type="button">Annuler</button>
+ </div>
+</dialog>
+
 <input id="files" type="file" accept="audio/*" multiple hidden>
 <p id="status" class="small" role="status" aria-live="polite"></p>
 </main>
@@ -853,9 +868,51 @@ youtubeSaveButton.onclick = () => {
  }
 };
 
+const youtubePasswordDialog = $('youtube-password-dialog');
+const youtubePasswordInput = $('youtube-edit-password');
+const youtubePasswordStatus = $('youtube-password-status');
+
 youtubeEditButton.onclick = () => {
- unlockYoutubeKey();
- $('youtube-status').textContent = 'Modifiez votre clé, puis enregistrez-la à nouveau.';
+ youtubePasswordInput.value = '';
+ youtubePasswordStatus.textContent = '';
+ youtubePasswordDialog.showModal();
+ youtubePasswordInput.focus();
+};
+
+$('youtube-password-cancel').onclick = () => youtubePasswordDialog.close();
+
+$('youtube-password-confirm').onclick = async () => {
+ const password = youtubePasswordInput.value;
+ if(!password){
+  youtubePasswordStatus.textContent = 'Saisissez votre mot de passe.';
+  return;
+ }
+ youtubePasswordStatus.textContent = 'Vérification en cours…';
+ try{
+  const response = await fetch('/api/youtube-edit-auth',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({password})
+  });
+  const result = await response.json();
+  if(!response.ok || result.authorized !== true){
+   youtubePasswordStatus.textContent = result.error || 'Mot de passe refusé.';
+   youtubePasswordInput.select();
+   return;
+  }
+  youtubePasswordDialog.close();
+  unlockYoutubeKey();
+  $('youtube-status').textContent = 'Mot de passe accepté. Vous pouvez modifier votre clé.';
+ }catch(error){
+  youtubePasswordStatus.textContent = 'Impossible de vérifier le mot de passe. Réessayez.';
+ }
+};
+
+youtubePasswordInput.onkeydown = event => {
+ if(event.key === 'Enter'){
+  event.preventDefault();
+  $('youtube-password-confirm').click();
+ }
 };
 
 function playYouTube(track){
