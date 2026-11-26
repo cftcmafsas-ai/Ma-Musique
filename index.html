@@ -288,7 +288,7 @@ dialog::backdrop{background:#0006}
   </div>
   <div class="actions">
    <button id="youtube-save">Enregistrer la clé</button>
-   <button id="youtube-clear">Effacer la clé</button>
+   <button id="youtube-edit" hidden>Modifier la clé</button>
   </div>
   <div class="field">
    <label for="youtube-query">Rechercher sur YouTube</label>
@@ -813,25 +813,49 @@ function getYoutubeKey(){
  try{return localStorage.getItem(youtubeStoreKey) || '';}
  catch(error){return '';}
 }
-$('youtube-key').value = getYoutubeKey();
+const youtubeKeyInput = $('youtube-key');
+const youtubeSaveButton = $('youtube-save');
+const youtubeEditButton = $('youtube-edit');
 
-$('youtube-save').onclick = () => {
- const key = $('youtube-key').value.trim();
+function lockYoutubeKey(){
+ youtubeKeyInput.disabled = true;
+ youtubeSaveButton.hidden = true;
+ youtubeEditButton.hidden = false;
+}
+
+function unlockYoutubeKey(){
+ youtubeKeyInput.disabled = false;
+ youtubeSaveButton.hidden = false;
+ youtubeEditButton.hidden = true;
+ youtubeKeyInput.focus();
+ youtubeKeyInput.select();
+}
+
+const savedYoutubeKey = getYoutubeKey();
+youtubeKeyInput.value = savedYoutubeKey;
+if(savedYoutubeKey){
+ lockYoutubeKey();
+}
+
+youtubeSaveButton.onclick = () => {
+ const key = youtubeKeyInput.value.trim();
  if(!key){
   $('youtube-status').textContent = 'Collez votre clé API avant de l’enregistrer.';
   return;
  }
  try{
   localStorage.setItem(youtubeStoreKey,key);
-  $('youtube-status').textContent = 'Clé enregistrée dans le stockage local de ce navigateur.';
+  youtubeKeyInput.value = key;
+  lockYoutubeKey();
+  $('youtube-status').textContent = 'Clé enregistrée et verrouillée dans ce navigateur.';
  }catch(error){
   $('youtube-status').textContent = 'Le navigateur ne permet pas de conserver cette clé localement.';
  }
 };
-$('youtube-clear').onclick = () => {
- try{localStorage.removeItem(youtubeStoreKey);}catch(error){}
- $('youtube-key').value = '';
- $('youtube-status').textContent = 'Clé API effacée du stockage local.';
+
+youtubeEditButton.onclick = () => {
+ unlockYoutubeKey();
+ $('youtube-status').textContent = 'Modifiez votre clé, puis enregistrez-la à nouveau.';
 };
 
 function playYouTube(track){
