@@ -22,24 +22,29 @@ Dernière mise à jour : 26 novembre 2026
 
 ## Améliorations fonctionnelles
 - `index.html` : sauvegarde IndexedDB des fichiers audio importés, favoris, playlist et références Jamendo ; restauration sur le même appareil/navigateur lorsque le stockage est disponible.
+- Correctif YouTube : le lecteur vidéo intégré est maintenant placé dans la fenêtre « Lecteur » de l'application, au lieu de rester dans la section Découvrir. La lecture utilise l'iframe officielle YouTube intégrée et ne force pas l'ouverture de l'application YouTube.
+- Correctif playlists : les ajouts depuis les résultats YouTube/Jamendo sont aussi synchronisés vers une liste « Ajouts du lecteur » dans le stockage partagé avec `playlists.html`, pour les retrouver dans la page Playlists.
+- Correctif Jamendo : la recherche utilise le paramètre général `search` de l'API (titre, artiste, album, tags) au lieu de `namesearch` (titre seulement), avec choix explicite des singles et titres d'album, délai d'attente et messages d'erreur plus clairs.
 - `playlists.html` : import JSON/TXT/M3U/M3U8 et tentative d'import Demus ; validation des formats, limites de taille et de contenu ; import d'un lot préparé avant son ajout pour éviter les imports partiels.
 - `bibliotheque.html` : validation des titres et liens HTTPS, meilleure gestion des erreurs de création/renommage/suppression, export contrôlé et import de sauvegarde validé (taille, structure, limites et liens).
 - `bibliotheque.html` et `mem-backend.js` : les opérations lancées lors d'un changement de session Supabase sont différées hors du rappel d'authentification afin d'éviter un risque de blocage.
 - `mem-backend.js` : le client Supabase est initialisé avant le code de la page Bibliothèque ; les noms de playlists sont affichés avec `textContent`.
-- `radio.html) : recherche Radio Browser, lecture des flux HTTPS et favoris conservés localement.
-- `youtube.html) : lecture intégrée à partir d'un lien vidéo YouTube ; aucun téléchargement proposé.
+- `radio.html` : recherche Radio Browser, lecture des flux HTTPS et favoris conservés localement.
+- `youtube.html` : lecture intégrée à partir d'un lien vidéo YouTube ; aucun téléchargement proposé.
 - `worker.mjs` : secrets de modification YouTube et Jamendo séparés, avec compatibilité temporaire de l'ancien secret commun pour Jamendo.
 - `service-worker.js` : cache applicatif versionné pour les fichiers de l'application ; les flux audio externes et API ne sont pas mis en cache.
 
 ## Contrôles effectués
 - Syntaxe JavaScript vérifiée après les dernières modifications pour les six pages HTML, `mem-backend.js`, `pwa.js` et `service-worker.js`.
 - Tests d'import réussis sur des exemples JSON et M3U, ainsi que sur un JSON invalide (rejet attendu).
+- Tests statiques du correctif : syntaxe de `index.html` validée, aucun identifiant HTML dupliqué, iframe YouTube unique dans la fenêtre du lecteur, synchronisation `Ajouts du lecteur` testée avec un stockage local simulé.
+- Paramètres Jamendo contrôlés par rapport à la documentation officielle : `search` pour la recherche générale et `type` pour inclure singles et titres d'album.
 - Vérification des références aux identifiants HTML : aucune référence statique manquante détectée dans les six pages et les scripts communs.
 - Accolades de `modern.css` équilibrées.
 - Contrôle des principaux liens de navigation et de la structure de chargement des styles.
 - `wrangler.jsonc` confirme que le Worker sert les fichiers statiques depuis la racine `./`.
 - Le dépôt ne contient pas de `package.json` à sa racine. Les scripts `modern.mjs`, `popup.mjs` et `backend.mjs` écrivent dans `dist/` ; ils ne constituent donc pas le chemin actif tant que le processus de build n'est pas clarifié. Les pages actuellement modernisées chargent les fichiers racine directement.
-- Aucune vérification visuelle dans un vrai navigateur ni test de session Supabase, de flux radio ou de lecture YouTube n'a été possible dans cet environnement.
+- Aucune vérification visuelle dans un vrai navigateur ni test réseau réel de l'API Jamendo, de l'iframe YouTube, de flux radio ou de session Supabase n'a été possible dans cet environnement. Les tests ci-dessus sont des contrôles statiques et simulés, pas une validation sur l'application publiée.
 - Aucun déploiement Cloudflare n'a été effectué. L'application publiée ne peut donc pas encore être déclarée testée.
 
 ## Limites encore connues
@@ -58,4 +63,4 @@ Dernière mise à jour : 26 novembre 2026
 5. Clarifier le processus de génération `dist/` avant de réactiver les anciens scripts de build.
 
 ## Reprise
-Continuer exclusivement sur `modernisation-pwa-cloudflare), sans toucher à `main), au site officiel, à Vercel ni au Worker Cloudflare.
+Continuer exclusivement sur `modernisation-pwa-cloudflare`, sans toucher à `main`, au site officiel, à Vercel ni au Worker Cloudflare.
