@@ -502,6 +502,7 @@ async function restoreMusicState(){
    offlineJamendo=saved.offlineJamendo||[];
   }
   storageReady=true;
+  syncReaderPlaylist();
   render();
   say(saved?'Votre bibliothèque et vos listes ont été restaurées depuis cet appareil.':'Votre espace est prêt. Les prochains ajouts seront sauvegardés sur cet appareil.');
  }catch(error){
@@ -557,22 +558,31 @@ document.querySelectorAll('[data-add]').forEach(button => {
 
 function syncReaderPlaylist(){
  try{
-  const key='mem-playlists-v1';
-  const raw=localStorage.getItem(key);
+  const key='mem-playlists-v1',raw=localStorage.getItem(key);
   let lists=[];
   if(raw){
    const parsed=JSON.parse(raw);
-   if(Array.isArray(parsed)&&parsed.length<=100&&parsed.every(p=>p&&typeof p.name==='string'&&Array.isArray(p.items)))lists=parsed;
+   const valid=Array.isArray(parsed)&&parsed.length<=100&&parsed.every(p=>
+    p&&typeof p.name==='string'&&p.name.length<=120&&Array.isArray(p.items)&&
+    p.items.length<=5000&&p.items.every(item=>typeof item==='string'&&item.length<=2000)
+   );
+   if(!valid)throw Error('Les playlists existantes ne sont pas dans un format reconnu.');
+   lists=parsed;
   }
   let target=lists.find(p=>p.name==='Ajouts du lecteur');
-  if(!target){target={name:'Ajouts du lecteur',items:[]};lists.push(target)}
-  target.items=playlist.map(id=>getTrack(id)).filter(Boolean).map(track=>{
+  if(!target){
+   if(lists.length>=100)throw Error('La limite de 100 playlists est atteinte.');
+   target={name:'Ajouts du lecteur',items:[]};lists.push(target);
+  }
+  const items=playlist.map(id=>getTrack(id)).filter(Boolean).map(track=>{
    const link=track.youtubeId?'https://www.youtube.com/watch?v='+track.youtubeId:(track.pageUrl||track.url||'');
-   return link?track.name+' — '+link:track.name;
+   return (link?track.name+' — '+link:track.name).slice(0,2000);
   });
+  if(items.length>5000)throw Error('La limite de 5 000 titres est atteinte.');
+  target.items=items;
   localStorage.setItem(key,JSON.stringify(lists));
  }catch(error){
-  say('Le morceau est dans le lecteur, mais la synchronisation avec la page Playlists est indisponible dans ce navigateur.');
+  say('Le morceau reste dans Ma playlist du lecteur, mais la synchronisation avec la page Playlists a échoué : '+error.message);
   return false;
  }
  return true;
