@@ -75,7 +75,7 @@ nav[aria-label="Navigation principale"] .link:hover{background:#eee8fa!important
 .hero{
   position:relative;overflow:hidden;padding:clamp(26px,5vw,54px)!important;
   border:1px solid rgba(143,111,202,.20)!important;border-radius:30px!important;
-  background:linear-gradient(125deg,#eee6fb 0%,#e8f3fa 100%)!important;
+  background:linear-gradient(125deg,var(--hero-start,#eee6fb) 0%,var(--hero-end,#e8f3fa) 100%)!important;
   box-shadow:var(--mem-shadow)!important
 }
 .hero h1{max-width:740px!important;font-size:clamp(38px,7vw,68px)!important;line-height:1.04!important}
