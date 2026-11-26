@@ -6,7 +6,7 @@ Dernière mise à jour : 26 novembre 2026
 - Dépôt : `cftcmafsas-ai/mon-espace-musique`
 - Branche de travail : `modernisation-pwa-cloudflare`
 - Hébergement prévu : Worker Cloudflare existant `mon-espace-musique`
-- Ne pas modifier `main), le site officiel ou un autre dépôt.
+- Ne pas modifier `main`, le site officiel ou un autre dépôt.
 - Aucun déploiement Cloudflare n'est effectué par l'assistant.
 - Aucun travail Vercel n'est entrepris.
 
@@ -32,9 +32,12 @@ Dernière mise à jour : 26 novembre 2026
 - `service-worker.js` : cache applicatif versionné pour les fichiers de l'application ; les flux audio externes et API ne sont pas mis en cache.
 
 ## Contrôles effectués
-- Syntaxe JavaScript vérifiée après les dernières modifications pour les six pages HTML, `mem-backend.js), `pwa.js) et `service-worker.js).
+- Syntaxe JavaScript vérifiée après les dernières modifications pour les six pages HTML, `mem-backend.js`, `pwa.js` et `service-worker.js`.
+- Tests d'import réussis sur des exemples JSON et M3U, ainsi que sur un JSON invalide (rejet attendu).
+- Vérification des références aux identifiants HTML : aucune référence statique manquante détectée dans les six pages et les scripts communs.
+- Accolades de `modern.css` équilibrées.
 - Contrôle des principaux liens de navigation et de la structure de chargement des styles.
-- `wrangler.jsonc) confirme que le Worker sert les fichiers statiques depuis la racine `./`.
+- `wrangler.jsonc` confirme que le Worker sert les fichiers statiques depuis la racine `./`.
 - Le dépôt ne contient pas de `package.json` à sa racine. Les scripts `modern.mjs`, `popup.mjs` et `backend.mjs` écrivent dans `dist/` ; ils ne constituent donc pas le chemin actif tant que le processus de build n'est pas clarifié. Les pages actuellement modernisées chargent les fichiers racine directement.
 - Aucune vérification visuelle dans un vrai navigateur ni test de session Supabase, de flux radio ou de lecture YouTube n'a été possible dans cet environnement.
 - Aucun déploiement Cloudflare n'a été effectué. L'application publiée ne peut donc pas encore être déclarée testée.
