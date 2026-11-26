@@ -66,3 +66,10 @@ Dernière mise à jour : 26 novembre 2026
 
 ## Reprise
 Continuer exclusivement sur `modernisation-pwa-cloudflare`, sans toucher à `main`, au site officiel, à Vercel ni au Worker Cloudflare.
+
+
+## Reprise corrective — 26 novembre 2026
+- Renforcement de l'identité visuelle dans `modern.css` : fond lavande/bleu plus visible, surfaces blanches, cartes et navigation plus lisibles, boutons violets, en-têtes de marque et cercle violet/noir autour de l'image du logo existant.
+- Cache PWA porté à `mem-app-shell-v4` afin de forcer l'installation d'un nouveau cache. Les ressources statiques de la coque sont désormais actualisées depuis le réseau lorsqu'il est disponible, avec repli sur le cache en cas de coupure.
+- Constat logo : toutes les pages référencent encore l'image distante `https://guerisseur-de-lame.rodolphetorres.workers.dev/logos.JPG`. Le dépôt ne contient pas le fichier image exact. Cette dépendance à un autre Worker explique qu'on ne peut pas garantir la présence du logo si cette adresse ne répond pas. Le logo n'a pas été redessiné ni remplacé. Pour le rendre définitivement autonome, le fichier image exact doit être ajouté au dépôt, puis les pages et l'icône PWA devront pointer vers cette copie locale.
+- Les fichiers de modernisation sont présents dans la branche mais aucune publication Cloudflare n'a été faite. Aucun test visuel sur la version publiée n'est revendiqué.
