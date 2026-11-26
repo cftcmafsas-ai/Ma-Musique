@@ -1,82 +1,1250 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mon Espace Musique</title><style>:root{color-scheme:light;--bg:#ffffff;--panel:#ffffff;--text:#202538;--muted:#50586b;--line:#bcc3d4;--accent:#c5b4f3}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui}main{max-width:1100px;margin:auto;padding:24px 18px 120px}button,input,select,.link{font:inherit;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);min-height:44px}button,.link{cursor:pointer}.link{display:inline-block;text-decoration:none}button:disabled{opacity:.45;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}button[aria-pressed=true],.primary{background:var(--accent);color:#191527}nav,.actions,.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row{justify-content:space-between}nav{margin:24px 0}h1{font-size:clamp(30px,6vw,52px);line-height:1.15}.hero,.notice,.empty,.card{padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}.hero{background:linear-gradient(120deg,var(--hero-start,#eee8fa),var(--hero-end,#edf4fa));text-align:center}.small,.muted{color:var(--muted)}.small{font-size:14px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.row{padding:16px 0;border-bottom:1px solid var(--line)}.track-name{flex:1;min-width:180px;overflow-wrap:anywhere}.entete{text-align:center}.entete .logo-r{height:64px;width:64px;border-radius:50%;object-fit:cover;border:1px solid var(--line);display:block;margin:0 auto 10px}dialog{border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--text);padding:20px;box-shadow:0 8px 30px #0003;max-width:720px;width:calc(100% - 24px)}dialog::backdrop{background:#0006}#player-dialog audio{width:100%;height:44px;margin:12px 0}#dock{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:41;display:flex;gap:10px}#dock button{box-shadow:0 4px 18px #0003}#now{overflow-wrap:anywhere}#search{max-width:100%;width:100%}#status{min-height:26px}.autres{border:2px solid var(--accent);border-radius:20px;padding:22px;margin:24px 0;background:var(--panel)}.autres a{font-weight:600}@media(max-width:750px){.grid{grid-template-columns:repeat(2,1fr)}.row{align-items:flex-start}.row .actions{width:100%}.tools{width:100%}}@media(max-width:400px){.grid{grid-template-columns:1fr}}</style></head><body><main><header class="entete"><img class="logo-r" src="https://guerisseur-de-lame.rodolphetorres.workers.dev/logos.JPG" alt="Logo R de Rodolphe"><h2 style="margin:6px 0 2px">Mon Espace Musique</h2><p class="small" style="margin:0">Votre bibliothèque. Votre rythme.</p></header><div class="tools" style="margin:14px auto 0;max-width:520px"><input id="search" type="search" placeholder="Rechercher dans mes fichiers…" aria-label="Rechercher dans mes fichiers"></div><p class="notice">Prototype : lecteur YouTube accessible par lien sur une page dédiée, sans recherche de catalogue. Jamendo n'est pas encore intégré. Les collections sont des exemples. Fichiers, favoris et playlist restent limités à cette session.</p><nav aria-label="Navigation principale"><button data-view="home" aria-pressed="true">Accueil</button><button data-view="library" aria-pressed="false">Bibliothèque</button><button data-view="favorites" aria-pressed="false">Favoris</button><button data-view="playlist" aria-pressed="false">Ma playlist</button><button data-view="offline" aria-pressed="false">Hors connexion</button><a class="link" href="youtube.html" target="_blank" rel="noopener" data-youtube>YouTube (nouvel onglet)</a></nav><div id="dock"><button id="appearance-open" aria-haspopup="dialog">Apparence</button><button id="player-open" aria-haspopup="dialog">Lecteur</button></div><dialog id="appearance" aria-labelledby="appearance-title"><div class="actions"><h2 id="appearance-title" style="margin:0">Apparence</h2><button id="appearance-close">✕ Fermer</button></div><fieldset><legend>Mode d'affichage</legend><div class="actions"><button id="mode-light" aria-pressed="true">Clair</button><button id="mode-dark" aria-pressed="false">Sombre</button></div></fieldset><fieldset><legend>Ambiance de couleurs</legend><div id="palette" class="actions" role="group" aria-label="Choix de couleur"></div></fieldset><button id="appearance-reset">Couleurs d'origine</button><p class="small">Ces préférences sont mémorisées si le navigateur autorise le stockage local.</p></dialog><dialog id="player-dialog" aria-labelledby="player-title"><div class="actions"><h2 id="player-title" style="margin:0">Lecteur</h2><button id="player-close">✕ Fermer</button></div><strong id="now">Aucun morceau sélectionné</strong><audio id="audio" controls preload="metadata" aria-label="Lecture du morceau personnel"></audio><div class="actions"><button id="prev" disabled>⏮ Précédent</button><button id="next" disabled>Suivant ⏭</button></div><div class="actions"><button id="shuffle" aria-pressed="false">Aléatoire : non</button><button id="repeat" aria-pressed="false">Répéter : non</button><label for="timer">Arrêt dans</label><select id="timer"><option value="0">Désactivé</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select></div><p class="small">Fermer le lecteur ne coupe pas la musique.</p></dialog><section id="home" class="view"><div class="hero"><p>MON ESPACE MUSIQUE</p><h1>La musique,<br>à votre façon.</h1><p>Retrouvez vos morceaux personnels et choisissez votre ambiance.</p><div class="actions" style="justify-content:center"><button class="primary" data-add>Choisir mes fichiers audio</button><a class="link" href="youtube.html" target="_blank" rel="noopener" data-youtube>Écouter sur YouTube (nouvel onglet)</a></div><p class="small">Les fichiers personnels restent sur votre appareil.</p></div><h2>Vos ambiances</h2><div class="actions"><button data-mood="Détente" aria-pressed="false">Détente</button><button data-mood="Énergie" aria-pressed="false">Énergie</button><button data-mood="Concentration" aria-pressed="false">Concentration</button><button data-mood="Découverte" aria-pressed="false">Découverte</button></div><p id="mood-status" class="small" aria-live="polite">Exemples d'ambiances, sans playlists connectées.</p><h2>Des collections à imaginer</h2><div class="grid"><article class="card"><h3>Parenthèse douce</h3><p>Un univers pour ralentir.</p><span class="small">Exemple visuel</span></article><article class="card"><h3>Nouvel élan</h3><p>De l'énergie pour la journée.</p><span class="small">Exemple visuel</span></article><article class="card"><h3>Esprit libre</h3><p>Une ambiance pour se concentrer.</p><span class="small">Exemple visuel</span></article><article class="card"><h3>Autres horizons</h3><p>De futures découvertes musicales.</p><span class="small">Exemple visuel</span></article></div></section><section id="library" class="view" hidden><h1>Ma bibliothèque</h1><p>Ajoutez vos fichiers audio. Ils restent sur votre appareil.</p><button class="primary" data-add>Ajouter des fichiers audio</button><div class="card" style="margin:16px 0"><label for="audio-url">Ajouter depuis un lien audio direct</label><div class="actions"><input id="audio-url" type="url" placeholder="https://.../morceau.mp3" aria-label="Lien direct vers un fichier audio"><button id="add-url">Ajouter le lien</button></div><p class="small">Le lien doit pointer directement vers un fichier ou flux audio compatible.</p></div><p id="count" class="small"></p><div id="library-list"></div></section><section id="favorites" class="view" hidden><h1>Mes favoris</h1><p>Vos favoris pour cette session.</p><div id="favorites-list"></div></section><section id="playlist" class="view" hidden><h1>Ma playlist</h1><p>Ajoutez des morceaux depuis la bibliothèque.</p><button id="play-list" class="primary">Écouter la playlist</button><div id="playlist-list"></div></section><section id="offline" class="view" hidden><h1>Hors connexion</h1><p class="empty">Aucun téléchargement ni stockage audio persistant n'est intégré.</p></section><section class="autres"><h2>Le site Guérisseur de l'Âme</h2><p>Retrouvez sur le site <a class="link" href="https://guerisseur-de-lame.rodolphetorres.workers.dev">Guérisseur de l'Âme</a> l'accompagnement spirituel et bien-être de Rodolphe, ainsi que <strong>les autres sites de Rodolphe</strong> : Ma Gestion Web, BLEU PRO, Mes Documents et Espace Créatif.</p><a class="link primary" href="https://guerisseur-de-lame.rodolphetorres.workers.dev">Accéder au site Guérisseur de l'Âme</a></section><section class="card" id="contact"><h2>Me contacter</h2><p>WhatsApp : 07 69 73 73 56<br>E-mail : <a href="mailto:rodolphetorres@outlook.fr">rodolphetorres@outlook.fr</a></p></section><input id="files" type="file" accept="audio/*" multiple hidden><p id="status" class="small" role="status"></p></main>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon Espace Musique</title>
+<style>
+:root{
+ color-scheme:light;
+ --bg:#fff;--panel:#fff;--text:#202538;--muted:#50586b;
+ --line:#bcc3d4;--accent:#c5b4f3;
+ --hero-start:#eee8fa;--hero-end:#edf4fa
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui}
+main{max-width:1100px;margin:auto;padding:24px 18px 120px}
+button,input,select,.link{
+ font:inherit;padding:10px 14px;border:1px solid var(--line);
+ border-radius:12px;background:var(--panel);color:var(--text);min-height:44px
+}
+button,.link{cursor:pointer}
+.link{display:inline-block;text-decoration:none}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
+ outline:3px solid var(--accent);outline-offset:3px
+}
+button[aria-pressed=true],.primary{background:var(--accent);color:#191527}
+nav,.actions,.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+nav{margin:24px 0}
+h1{font-size:clamp(30px,6vw,52px);line-height:1.15}
+h2{line-height:1.25}
+.hero,.notice,.empty,.card{
+ padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--panel)
+}
+.hero{
+ background:linear-gradient(120deg,var(--hero-start),var(--hero-end));
+ text-align:center
+}
+.small,.muted{color:var(--muted)}
+.small{font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.row{justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--line)}
+.track-name{flex:1;min-width:180px;overflow-wrap:anywhere}
+.entete{text-align:center}
+.logo-r{
+ height:64px;width:64px;border-radius:50%;object-fit:cover;
+ border:1px solid var(--line);display:block;margin:0 auto 10px
+}
+dialog{
+ border:1px solid var(--line);border-radius:20px;background:var(--panel);
+ color:var(--text);padding:20px;box-shadow:0 8px 30px #0003;
+ max-width:760px;width:calc(100% - 24px)
+}
+dialog::backdrop{background:#0006}
+#dock{
+ position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));
+ z-index:41;display:flex;gap:10px
+}
+#dock button{box-shadow:0 4px 18px #0003}
+#now{overflow-wrap:anywhere}
+#search{max-width:100%;width:100%}
+#status{min-height:26px}
+.autres{
+ border:2px solid var(--accent);border-radius:20px;padding:22px;
+ margin:24px 0;background:var(--panel)
+}
+.field{display:grid;gap:6px;margin:12px 0}
+.field input{width:100%}
+.result{
+ display:flex;gap:14px;align-items:center;padding:14px 0;
+ border-bottom:1px solid var(--line)
+}
+.result img{width:140px;aspect-ratio:16/9;object-fit:cover;border-radius:10px}
+.result-info{flex:1;min-width:0}
+.result-info strong{display:block;overflow-wrap:anywhere}
+.player-frame{
+ width:100%;aspect-ratio:16/9;border:0;border-radius:14px;
+ background:#111;margin-top:14px
+}
+.source-block{padding:20px 0;border-bottom:1px solid var(--line)}
+.mood-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.notice{margin:16px 0}
+@media(max-width:750px){
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .row{align-items:flex-start}
+ .row .actions{width:100%}
+ .result{align-items:flex-start;flex-wrap:wrap}
+ .result img{width:110px}
+}
+@media(max-width:440px){
+ .grid,.mood-grid{grid-template-columns:1fr 1fr}
+ nav{gap:7px}
+ nav button,.link{font-size:14px;padding:8px 10px}
+}
+</style>
+</head>
+<body>
+<main>
+<header class="entete">
+ <img class="logo-r"
+ src="https://guerisseur-de-lame.rodolphetorres.workers.dev/logos.JPG"
+ alt="Logo R de Rodolphe">
+ <h2 style="margin:6px 0 2px">Mon Espace Musique</h2>
+ <p class="small" style="margin:0">Votre bibliothèque. Votre rythme.</p>
+</header>
+
+<div class="tools" style="margin:14px auto 0;max-width:520px">
+ <input id="search" type="search"
+ placeholder="Rechercher dans mes fichiers…"
+ aria-label="Rechercher dans mes fichiers">
+</div>
+
+<p class="notice">
+ Vos fichiers personnels sont conservés sur votre appareil.
+ YouTube est proposé en lecture intégrée, sans téléchargement.
+ Les téléchargements Jamendo dépendent des autorisations indiquées
+ par la plateforme. Les clés API sont enregistrées localement dans
+ votre navigateur.
+</p>
+
+<nav aria-label="Navigation principale">
+ <button data-view="home" aria-pressed="true">Accueil</button>
+ <button data-view="library" aria-pressed="false">Bibliothèque</button>
+ <button data-view="favorites" aria-pressed="false">Favoris</button>
+ <button data-view="playlist" aria-pressed="false">Ma playlist</button>
+ <button data-view="offline" aria-pressed="false">Hors connexion</button>
+ <button data-view="discover" aria-pressed="false">Découvrir</button>
+ <a class="link" href="https://www.youtube.com/" target="_blank"
+ rel="noopener">YouTube</a>
+</nav>
+
+<div id="dock">
+ <button id="appearance-open" aria-haspopup="dialog">Apparence</button>
+ <button id="player-open" aria-haspopup="dialog">Lecteur</button>
+</div>
+
+<dialog id="appearance" aria-labelledby="appearance-title">
+ <div class="actions">
+  <h2 id="appearance-title" style="margin:0">Apparence</h2>
+  <button id="appearance-close">✕ Fermer</button>
+ </div>
+ <fieldset>
+  <legend>Mode d'affichage</legend>
+  <div class="actions">
+   <button id="mode-light" aria-pressed="true">Clair</button>
+   <button id="mode-dark" aria-pressed="false">Sombre</button>
+  </div>
+ </fieldset>
+ <fieldset>
+  <legend>Ambiance de couleurs</legend>
+  <div id="palette" class="actions" role="group"
+  aria-label="Choix de couleur"></div>
+ </fieldset>
+ <button id="appearance-reset">Couleurs d'origine</button>
+ <p class="small">Les préférences sont mémorisées dans ce navigateur.</p>
+</dialog>
+
+<dialog id="player-dialog" aria-labelledby="player-title">
+ <div class="actions">
+  <h2 id="player-title" style="margin:0">Lecteur</h2>
+  <button id="player-close">✕ Fermer</button>
+ </div>
+ <strong id="now">Aucun morceau sélectionné</strong>
+ <audio id="audio" controls preload="metadata"
+ style="width:100%;height:44px;margin:12px 0"
+ aria-label="Lecture audio"></audio>
+ <div class="actions">
+  <button id="prev" disabled>⏮ Précédent</button>
+  <button id="next" disabled>Suivant ⏭</button>
+ </div>
+ <div class="actions">
+  <button id="shuffle" aria-pressed="false">Aléatoire : non</button>
+  <button id="repeat" aria-pressed="false">Répéter : non</button>
+  <label for="timer">Arrêt dans</label>
+  <select id="timer">
+   <option value="0">Désactivé</option>
+   <option value="15">15 minutes</option>
+   <option value="30">30 minutes</option>
+   <option value="60">60 minutes</option>
+  </select>
+ </div>
+ <p class="small">Fermer le lecteur ne coupe pas la musique.</p>
+</dialog>
+
+<section id="home" class="view">
+ <div class="hero">
+  <p>MON ESPACE MUSIQUE</p>
+  <h1>La musique,<br>à votre façon.</h1>
+  <p>Retrouvez vos morceaux personnels et choisissez votre ambiance.</p>
+  <div class="actions" style="justify-content:center">
+   <button class="primary" data-add>Choisir mes fichiers audio</button>
+   <button data-go="discover">Découvrir de la musique</button>
+  </div>
+  <p class="small">Les fichiers personnels restent sur votre appareil.</p>
+ </div>
+
+ <h2>Vos ambiances</h2>
+ <div class="actions">
+  <button data-mood="Détente">Détente</button>
+  <button data-mood="Énergie">Énergie</button>
+  <button data-mood="Concentration">Concentration</button>
+  <button data-mood="Découverte">Découverte</button>
+ </div>
+ <p id="mood-status" class="small" aria-live="polite">
+  Choisissez une ambiance pour rechercher de nouvelles musiques.
+ </p>
+
+ <h2>Des collections à imaginer</h2>
+ <div class="grid">
+  <article class="card"><h3>Parenthèse douce</h3>
+   <p>Un univers pour ralentir.</p><span class="small">Exemple visuel</span>
+  </article>
+  <article class="card"><h3>Nouvel élan</h3>
+   <p>De l'énergie pour la journée.</p><span class="small">Exemple visuel</span>
+  </article>
+  <article class="card"><h3>Esprit libre</h3>
+   <p>Une ambiance pour se concentrer.</p><span class="small">Exemple visuel</span>
+  </article>
+  <article class="card"><h3>Autres horizons</h3>
+   <p>De futures découvertes musicales.</p><span class="small">Exemple visuel</span>
+  </article>
+ </div>
+</section>
+
+<section id="library" class="view" hidden>
+ <h1>Ma bibliothèque</h1>
+ <p>Ajoutez vos fichiers audio personnels.</p>
+ <button class="primary" data-add>Ajouter des fichiers audio</button>
+ <div class="card" style="margin:16px 0">
+  <label for="audio-url">Ajouter depuis un lien audio direct</label>
+  <div class="actions">
+   <input id="audio-url" type="url"
+   placeholder="https://.../morceau.mp3"
+   aria-label="Lien direct vers un fichier audio">
+   <button id="add-url">Ajouter le lien</button>
+  </div>
+  <p class="small">Le lien doit pointer directement vers un fichier audio compatible.</p>
+ </div>
+ <p id="count" class="small"></p>
+ <div id="library-list"></div>
+</section>
+
+<section id="favorites" class="view" hidden>
+ <h1>Mes favoris</h1>
+ <div id="favorites-list"></div>
+</section>
+
+<section id="playlist" class="view" hidden>
+ <h1>Ma playlist</h1>
+ <p>Retrouvez ici les morceaux ajoutés depuis votre bibliothèque ou Découvrir.</p>
+ <button id="play-list" class="primary">Écouter la playlist</button>
+ <div id="playlist-list"></div>
+</section>
+
+<section id="offline" class="view" hidden>
+ <h1>Hors connexion</h1>
+ <p>
+  Téléchargez les fichiers personnels ou les titres Jamendo lorsque
+  leur téléchargement est autorisé.
+ </p>
+ <h2>Mes fichiers personnels</h2>
+ <div id="offline-personal"></div>
+ <h2>Téléchargements Jamendo autorisés</h2>
+ <div id="offline-jamendo"></div>
+ <p class="small">
+  Les téléchargements sont enregistrés dans le dossier de téléchargement
+  de votre appareil. Le navigateur ne garantit pas leur conservation
+  dans cette page.
+ </p>
+</section>
+
+<section id="discover" class="view" hidden>
+ <h1>Découvrir</h1>
+ <p>Explorez de nouveaux morceaux avec YouTube et Jamendo.</p>
+
+ <section class="source-block">
+  <h2>YouTube</h2>
+  <p>
+   Recherche dans le catalogue YouTube avec votre propre clé API.
+   La lecture se fait dans le lecteur officiel intégré.
+   Aucun téléchargement YouTube n'est proposé.
+  </p>
+  <div class="field">
+   <label for="youtube-key">Votre clé API YouTube Data API v3</label>
+   <input id="youtube-key" type="password" autocomplete="off"
+   placeholder="Collez votre clé API ici">
+  </div>
+  <div class="actions">
+   <button id="youtube-save">Enregistrer la clé</button>
+   <button id="youtube-clear">Effacer la clé</button>
+  </div>
+  <div class="field">
+   <label for="youtube-query">Rechercher sur YouTube</label>
+   <input id="youtube-query" type="search"
+   placeholder="Ex. musique relaxante, piano, jazz…">
+  </div>
+  <button class="primary" id="youtube-search">Rechercher sur YouTube</button>
+  <p id="youtube-status" class="small" role="status" aria-live="polite"></p>
+  <div id="youtube-results"></div>
+  <div id="youtube-player-container" hidden>
+   <h3 id="youtube-playing-title">Lecture YouTube</h3>
+   <iframe id="youtube-frame" class="player-frame"
+   title="Lecteur vidéo YouTube"
+   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+   referrerpolicy="strict-origin-when-cross-origin"
+   allowfullscreen></iframe>
+   <p class="small">
+    Lecture intégrée officielle YouTube. La vidéo reste hébergée
+    et diffusée par YouTube.
+   </p>
+  </div>
+ </section>
+
+ <section class="source-block">
+  <h2>Musique libre (téléchargeable)</h2>
+  <p>
+   Recherchez des titres sur Jamendo. Le téléchargement est proposé
+   uniquement lorsque Jamendo indique que l'application est autorisée
+   à le proposer.
+  </p>
+  <div class="field">
+   <label for="jamendo-key">Votre Client ID Jamendo</label>
+   <input id="jamendo-key" type="password" autocomplete="off"
+   placeholder="Collez votre Client ID ici">
+  </div>
+  <div class="actions">
+   <button id="jamendo-save">Enregistrer le Client ID</button>
+   <button id="jamendo-clear">Effacer le Client ID</button>
+  </div>
+  <div class="field">
+   <label for="jamendo-query">Rechercher sur Jamendo</label>
+   <input id="jamendo-query" type="search"
+   placeholder="Ex. ambient, piano, chill, électro…">
+  </div>
+  <button class="primary" id="jamendo-search">Rechercher sur Jamendo</button>
+  <p id="jamendo-status" class="small" role="status" aria-live="polite"></p>
+  <div id="jamendo-results"></div>
+ </section>
+
+ <section class="source-block">
+  <h2>Autres sources libres</h2>
+  <p>
+   Ouvrez une recherche par ambiance sur Free Music Archive
+   ou ccMixter. Les recherches s'ouvrent sur les sites d'origine.
+  </p>
+  <div class="mood-grid">
+   <button data-free-mood="Détente">Détente</button>
+   <button data-free-mood="Énergie">Énergie</button>
+   <button data-free-mood="Concentration">Concentration</button>
+   <button data-free-mood="Découverte">Découverte</button>
+  </div>
+  <div id="free-links" class="actions" style="margin-top:14px">
+   <a class="link" target="_blank" rel="noopener"
+   href="https://freemusicarchive.org/">Free Music Archive</a>
+   <a class="link" target="_blank" rel="noopener"
+   href="https://ccmixter.org/">ccMixter</a>
+  </div>
+  <p class="small">
+   Vérifiez les conditions de licence et d'attribution sur chaque
+   site avant toute réutilisation ou diffusion.
+  </p>
+ </section>
+</section>
+
+<section class="autres">
+ <h2>Le site Guérisseur de l'Âme</h2>
+ <p>
+  Retrouvez sur le site
+  <a class="link" href="https://guerisseur-de-lame.rodolphetorres.workers.dev">
+   Guérisseur de l'Âme
+  </a>
+  l'accompagnement spirituel et bien-être de Rodolphe, ainsi que
+  les autres sites de Rodolphe : Ma Gestion Web, BLEU PRO,
+  Mes Documents et Espace Créatif.
+ </p>
+ <a class="link primary"
+ href="https://guerisseur-de-lame.rodolphetorres.workers.dev">
+  Accéder au site Guérisseur de l'Âme
+ </a>
+</section>
+
+<section class="card" id="contact">
+ <h2>Me contacter</h2>
+ <p>
+  WhatsApp : 07 69 73 73 56<br>
+  E-mail : <a href="mailto:rodolphetorres@outlook.fr">
+   rodolphetorres@outlook.fr
+  </a>
+ </p>
+</section>
+
+<input id="files" type="file" accept="audio/*" multiple hidden>
+<p id="status" class="small" role="status" aria-live="polite"></p>
+</main>
+
 <script>
-window.onerror=function(m){var s=document.getElementById('status');if(s)s.textContent='Erreur : '+m};
-</script>
-<script>
-(() => {
 'use strict';
-const $=id=>document.getElementById(id),audio=$('audio'),tracks=[],favorites=new Set(),playlist=[];
-let queue=[],position=-1,current=null,shuffle=false,repeat=false,timer=null;
-const say=t=>$('status').textContent=t;
-function openPlayer(){$('player-dialog').showModal()}
-$('player-open').onclick=openPlayer;
-$('player-close').onclick=()=>$('player-dialog').close();
-function view(id){document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!==id);document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===id)))}
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));
-document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>$('files').click());
-document.querySelectorAll('[data-youtube]').forEach(a=>a.addEventListener('click',()=>audio.pause()));
-$('appearance-open').onclick=()=>$('appearance').showModal();
-$('appearance-close').onclick=()=>$('appearance').close();
-['appearance','player-dialog'].forEach(id=>{const d=$(id);d.addEventListener('click',e=>{const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()})});
-function button(text,fn){const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;return b}
-function shareTrack(t){
-if(t.file&&navigator.share){try{if(!navigator.canShare||navigator.canShare({files:[t.file]})){navigator.share({files:[t.file],title:t.name,text:'Morceau partagé depuis Mon Espace Musique'}).then(()=>say('Menu de partage ouvert.')).catch(e=>{if(e.name!=='AbortError')say('Partage impossible : '+e.message)});return}}catch(e){}}
-if(t.remote&&navigator.share){navigator.share({title:t.name,url:t.url}).then(()=>say('Lien de partage ouvert.')).catch(e=>{if(e.name!=='AbortError')say('Partage du lien impossible : '+e.message)});return}
-const a=document.createElement('a');a.href=t.url;a.download=t.file?t.file.name:'';a.click();say('Partage natif indisponible : le fichier est prêt à être enregistré.')}
-function addAudioUrl(){const input=$('audio-url');try{const u=new URL(input.value.trim());if(u.protocol!=='https:')throw Error();let name=decodeURIComponent(u.pathname.split('/').pop()||'').replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();if(!name)name=u.hostname;tracks.push({id:tracks.length,name,url:u.href,remote:true});input.value='';render();view('library');say('Lien audio ajouté. La lecture dépend de la disponibilité du flux et des autorisations du site source.')}catch{say('Saisissez un lien HTTPS direct vers un fichier ou flux audio.')}}
-function move(id,d){const i=playlist.indexOf(id),j=i+d;if(i<0||j<0||j>=playlist.length)return;[playlist[i],playlist[j]]=[playlist[j],playlist[i]];render()}
-function list(target,items,kind){
-const box=$(target);box.replaceChildren();
-if(!items.length){const p=document.createElement('p');p.className='empty';p.textContent='Aucun morceau à afficher pour le moment.';box.append(p);return}
-items.forEach((t,i)=>{
-const row=document.createElement('div'),name=document.createElement('div'),actions=document.createElement('div');
-row.className='row';name.className='track-name';name.textContent=t.name+(t.id===current?' · Sélection':'');actions.className='actions';
-actions.append(button('▶ Écouter',()=>{queue=items.map(x=>x.id);play(i)}));
-if(t.file)actions.append(button('Partager le fichier',()=>shareTrack(t)));else if(t.remote)actions.append(button('Partager le lien',()=>shareTrack(t)));
-const fav=button(favorites.has(t.id)?'Retirer le favori':'Favori',()=>{favorites.has(t.id)?favorites.delete(t.id):favorites.add(t.id);render()});
-fav.setAttribute('aria-pressed',String(favorites.has(t.id)));actions.append(fav);
-if(kind==='playlist'){const up=button('Monter',()=>move(t.id,-1)),down=button('Descendre',()=>move(t.id,1));up.disabled=i===0;down.disabled=i===items.length-1;actions.append(up,down,button('Retirer',()=>{const n=playlist.indexOf(t.id);if(n>=0)playlist.splice(n,1);render()}))}
-else{const add=button(playlist.includes(t.id)?'Dans la playlist':'Ajouter à la playlist',()=>{if(!playlist.includes(t.id))playlist.push(t.id);render()});add.disabled=playlist.includes(t.id);actions.append(add)}
-row.append(name,actions);box.append(row)})}
-function render(){const q=$('search').value.trim().toLocaleLowerCase('fr');
-list('library-list',tracks.filter(t=>t.name.toLocaleLowerCase('fr').includes(q)),'library');
-list('favorites-list',tracks.filter(t=>favorites.has(t.id)),'favorites');
-list('playlist-list',playlist.map(id=>tracks[id]),'playlist');
-$('count').textContent=tracks.length+' fichier(s) dans cette session.';
-$('play-list').disabled=!playlist.length;$('prev').disabled=$('next').disabled=!queue.length}
-function play(i){if(i<0||i>=queue.length)return;position=i;const t=tracks[queue[i]];current=t.id;audio.src=t.url;audio.loop=repeat;$('now').textContent=t.name;openPlayer();render();audio.play().catch(()=>say('Appuyez sur Lecture dans le lecteur. Si nécessaire, essayez un autre format audio.'))}
-function next(auto){if(!queue.length)return;let i;if(shuffle&&queue.length>1)i=(position+1+Math.floor(Math.random()*(queue.length-1)))%queue.length;else i=position+1;if(i>=queue.length){if(auto){say('Fin de la sélection.');return}i=0}play(i)}
-$('files').onchange=e=>{const files=Array.from(e.target.files);files.forEach(f=>tracks.push({id:tracks.length,name:f.name.replace(/\.[^.]+$/,''),url:URL.createObjectURL(f),file:f}));render();view('library');say(files.length+' fichier(s) ajouté(s), sans envoi au serveur.');e.target.value=''};
-$('add-url').onclick=addAudioUrl;
-$('audio-url').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addAudioUrl()}};
-$('search').oninput=()=>{view('library');render()};
-$('play-list').onclick=()=>{queue=playlist.slice();play(0)};
-$('next').onclick=()=>next(false);
-$('prev').onclick=()=>{if(!queue.length)return;if(audio.currentTime>3){audio.currentTime=0;return}play((position-1+queue.length)%queue.length)};
-audio.onended=()=>next(true);
-audio.onerror=()=>say('Ce fichier ne peut pas être lu dans ce navigateur. Essayez un autre format.');
-$('shuffle').onclick=function(){shuffle=!shuffle;this.setAttribute('aria-pressed',String(shuffle));this.textContent='Aléatoire : '+(shuffle?'oui':'non')};
-$('repeat').onclick=function(){repeat=!repeat;audio.loop=repeat;this.setAttribute('aria-pressed',String(repeat));this.textContent='Répéter : '+(repeat?'oui':'non')};
-$('timer').onchange=function(){clearTimeout(timer);timer=null;const m=Number(this.value);if(m)timer=setTimeout(()=>{audio.pause();$('timer').value='0';say('Le minuteur a arrêté la lecture.')},m*60000)};
-const themes=[['Rose poudré','#efb6cb',340],['Lavande','#c5b4f3',263],['Bleu ciel','#acd9f1',202],['Azur','#A9CBEF',210],['Menthe','#afe0ca',153],['Pêche','#f2c3a5',25],['Jaune vanille','#eadb9b',49],['Lilas','#d9b8f2',285]],key='mem-maquette-theme-v3',dots=[];
-let prefs={couleur:'#c5b4f3',mode:'clair'},original=true;
-function apply(){
-const t=themes.find(t=>t[1]===prefs.couleur)||themes[1],h=t[2],light=prefs.mode==='clair',style=document.body.style;
-document.documentElement.style.setProperty('--accent',prefs.couleur);
-document.documentElement.style.colorScheme=light?'light':'dark';
-const values=original?{'--bg':'#ffffff','--panel':'#ffffff','--text':'#202538','--muted':'#50586b','--line':'#bcc3d4','--hero-start':'#eee8fa','--hero-end':'#edf4fa'}:{'--bg':light?'#ffffff':`hsl(${h}, 28%, 11%)`,'--panel':light?'#ffffff':`hsl(${h}, 25%, 17%)`,'--text':light?'#202538':'#f6f4fc','--muted':light?'#50586b':'#c3c6d6','--line':`hsl(${h}, 22%, ${light?65:43}%)`,'--hero-start':`hsl(${h}, ${light?65:36}%, ${light?86:27}%)`,'--hero-end':`hsl(${(h+25)%360}, ${light?55:30}%, ${light?92:19}%)`};
-Object.entries(values).forEach(([k,v])=>style.setProperty(k,v));
-$('mode-light').setAttribute('aria-pressed',String(light));$('mode-dark').setAttribute('aria-pressed',String(!light));
-dots.forEach(x=>x.b.setAttribute('aria-pressed',String(x.c===prefs.couleur)))}
-function save(){try{localStorage.setItem(key,JSON.stringify({...prefs,original}))}catch{}}
-themes.forEach(([name,c])=>{const b=button(name,()=>{prefs.couleur=c;original=false;apply();save()});b.style.setProperty('--swatch',c);dots.push({b,c});$('palette').append(b)});
-$('appearance-reset').onclick=()=>{prefs={couleur:'#c5b4f3',mode:'clair'};original=true;apply();save();say('Couleurs d\u2019origine restaurées.')};
-$('mode-light').onclick=()=>{prefs.mode='clair';original=false;apply();save()};
-$('mode-dark').onclick=()=>{prefs.mode='sombre';original=false;apply();save()};
-try{const s=JSON.parse(localStorage.getItem(key)||'null');if(s){if(themes.some(t=>t[1]===s.couleur))prefs.couleur=s.couleur;if(['clair','sombre'].includes(s.mode))prefs.mode=s.mode;original=s.original===true&&prefs.mode==='clair'&&prefs.couleur==='#c5b4f3'}}catch{}
-document.querySelectorAll('[data-mood]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-mood]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('mood-status').textContent='Ambiance '+b.dataset.mood+' sélectionnée \u2014 les playlists correspondantes ne sont pas encore connectées.'});
-window.addEventListener('pagehide',e=>{if(!e.persisted)tracks.forEach(t=>URL.revokeObjectURL(t.url))});
-apply();render();view('home');
+
+(() => {
+const $ = id => document.getElementById(id);
+const audio = $('audio');
+
+let tracks = [];
+let favorites = new Set();
+let playlist = [];
+let offlineJamendo = [];
+let queue = [];
+let position = -1;
+let currentId = null;
+let shuffle = false;
+let repeat = false;
+let timer = null;
+let nextLocalId = 1;
+
+const say = message => $('status').textContent = message;
+const youtubeStoreKey = 'mon-espace-musique-youtube-key';
+const jamendoStoreKey = 'mon-espace-musique-jamendo-id';
+
+function newId(prefix='local'){
+ return prefix + '-' + Date.now() + '-' + nextLocalId++;
+}
+
+function openPlayer(){
+ $('player-dialog').showModal();
+}
+
+$('player-open').onclick = openPlayer;
+$('player-close').onclick = () => $('player-dialog').close();
+$('appearance-open').onclick = () => $('appearance').showModal();
+$('appearance-close').onclick = () => $('appearance').close();
+
+['appearance','player-dialog'].forEach(id => {
+ const dialog = $(id);
+ dialog.addEventListener('click',event => {
+  const rect = dialog.getBoundingClientRect();
+  if(event.clientX < rect.left || event.clientX > rect.right ||
+     event.clientY < rect.top || event.clientY > rect.bottom){
+   dialog.close();
+  }
+ });
+});
+
+function view(id){
+ document.querySelectorAll('.view').forEach(section => {
+  section.hidden = section.id !== id;
+ });
+ document.querySelectorAll('[data-view]').forEach(button => {
+  button.setAttribute('aria-pressed',String(button.dataset.view === id));
+ });
+}
+
+document.querySelectorAll('[data-view]').forEach(button => {
+ button.onclick = () => view(button.dataset.view);
+});
+document.querySelectorAll('[data-go]').forEach(button => {
+ button.onclick = () => view(button.dataset.go);
+});
+document.querySelectorAll('[data-add]').forEach(button => {
+ button.onclick = () => $('files').click();
+});
+
+function addToPlaylist(track){
+ if(!track) return false;
+ if(playlist.includes(track.id)){
+  say('Ce morceau est déjà dans votre playlist.');
+  return false;
+ }
+ playlist.push(track.id);
+ render();
+ say('Morceau ajouté à votre playlist.');
+ return true;
+}
+
+function getTrack(id){
+ return tracks.find(track => track.id === id);
+}
+
+function addTrack(track){
+ const duplicate = tracks.find(existing =>
+  existing.id === track.id ||
+  (track.url && existing.url === track.url)
+ );
+ if(duplicate) return duplicate;
+ tracks.push(track);
+ return track;
+}
+
+function makeButton(label,callback){
+ const button = document.createElement('button');
+ button.type = 'button';
+ button.textContent = label;
+ button.onclick = callback;
+ return button;
+}
+
+function downloadTrack(track){
+ if(!track || !track.downloadUrl) return;
+ const link = document.createElement('a');
+ link.href = track.downloadUrl;
+ link.download = track.filename || (track.name + '.mp3');
+ link.rel = 'noopener';
+ document.body.append(link);
+ link.click();
+ link.remove();
+}
+
+function shareTrack(track){
+ if(!track) return;
+ if(track.file && navigator.share){
+  try{
+   if(!navigator.canShare || navigator.canShare({files:[track.file]})){
+    navigator.share({
+     files:[track.file],
+     title:track.name,
+     text:'Morceau partagé depuis Mon Espace Musique'
+    }).catch(error => {
+     if(error.name !== 'AbortError') say('Partage impossible : ' + error.message);
+    });
+    return;
+   }
+  }catch(error){}
+ }
+ if(track.url && navigator.share){
+  navigator.share({title:track.name,url:track.url}).catch(error => {
+   if(error.name !== 'AbortError') say('Partage impossible : ' + error.message);
+  });
+  return;
+ }
+ say('Le partage natif n’est pas disponible sur cet appareil.');
+}
+
+function playTrack(track){
+ if(!track) return;
+ if(track.youtubeId){
+  playYouTube(track);
+  return;
+ }
+ if(!track.url){
+  say('Aucune adresse audio disponible pour ce morceau.');
+  return;
+ }
+ currentId = track.id;
+ $('now').textContent = track.name;
+ audio.src = track.url;
+ audio.loop = repeat;
+ openPlayer();
+ render();
+ audio.play().catch(() => {
+  say('Appuyez sur Lecture dans le lecteur pour démarrer le morceau.');
+ });
+}
+
+function list(targetId,items,kind){
+ const box = $(targetId);
+ box.replaceChildren();
+
+ if(!items.length){
+  const empty = document.createElement('p');
+  empty.className = 'empty';
+  empty.textContent = 'Aucun morceau à afficher pour le moment.';
+  box.append(empty);
+  return;
+ }
+
+ items.forEach((track,index) => {
+  const row = document.createElement('div');
+  const name = document.createElement('div');
+  const actions = document.createElement('div');
+  row.className = 'row';
+  name.className = 'track-name';
+  name.textContent = track.name + (track.id === currentId ? ' · Sélection' : '');
+  actions.className = 'actions';
+
+  actions.append(makeButton('▶ Écouter',() => {
+   queue = items.map(item => item.id);
+   playQueueIndex(index);
+  }));
+
+  if(track.file){
+   actions.append(makeButton('Partager le fichier',() => shareTrack(track)));
+  }else if(track.remote && track.url){
+   actions.append(makeButton('Partager le lien',() => shareTrack(track)));
+  }
+
+  const favorite = makeButton(
+   favorites.has(track.id) ? 'Retirer des favoris' : 'Favori',
+   () => {
+    if(favorites.has(track.id)) favorites.delete(track.id);
+    else favorites.add(track.id);
+    render();
+   }
+  );
+  favorite.setAttribute('aria-pressed',String(favorites.has(track.id)));
+  actions.append(favorite);
+
+  if(kind === 'playlist'){
+   const up = makeButton('Monter',() => movePlaylist(track.id,-1));
+   const down = makeButton('Descendre',() => movePlaylist(track.id,1));
+   up.disabled = index === 0;
+   down.disabled = index === items.length - 1;
+   actions.append(up,down,makeButton('Retirer',() => {
+    playlist = playlist.filter(id => id !== track.id);
+    render();
+   }));
+  }else{
+   const add = makeButton(
+    playlist.includes(track.id) ? 'Dans la playlist' : 'Ajouter à la playlist',
+    () => addToPlaylist(track)
+   );
+   add.disabled = playlist.includes(track.id);
+   actions.append(add);
+  }
+
+  if(track.downloadAllowed === true && track.downloadUrl){
+   actions.append(makeButton('⬇ Télécharger pour hors connexion',() => {
+    downloadTrack(track);
+    if(!offlineJamendo.some(item => item.id === track.id)){
+     offlineJamendo.push(track);
+    }
+    renderOffline();
+   }));
+  }
+
+  row.append(name,actions);
+  box.append(row);
+ });
+}
+
+function movePlaylist(id,direction){
+ const index = playlist.indexOf(id);
+ const target = index + direction;
+ if(index < 0 || target < 0 || target >= playlist.length) return;
+ [playlist[index],playlist[target]] = [playlist[target],playlist[index]];
+ render();
+}
+
+function renderOffline(){
+ const personal = tracks.filter(track => track.file);
+ const personalBox = $('offline-personal');
+ personalBox.replaceChildren();
+
+ if(!personal.length){
+  personalBox.textContent = 'Aucun fichier personnel ajouté.';
+ }else{
+  personal.forEach(track => {
+   const row = document.createElement('div');
+   row.className = 'row';
+   const name = document.createElement('span');
+   name.textContent = track.name;
+   const actions = document.createElement('div');
+   actions.className = 'actions';
+   const link = document.createElement('a');
+   link.className = 'link';
+   link.href = track.url;
+   link.download = track.file.name;
+   link.textContent = '⬇ Télécharger';
+   actions.append(link);
+   row.append(name,actions);
+   personalBox.append(row);
+  });
+ }
+
+ const jamendoBox = $('offline-jamendo');
+ jamendoBox.replaceChildren();
+ if(!offlineJamendo.length){
+  jamendoBox.textContent = 'Aucun titre Jamendo téléchargé depuis cette page.';
+ }else{
+  offlineJamendo.forEach(track => {
+   const row = document.createElement('div');
+   row.className = 'row';
+   const name = document.createElement('span');
+   name.textContent = track.name;
+   const actions = document.createElement('div');
+   actions.className = 'actions';
+   actions.append(makeButton('Télécharger à nouveau',() => downloadTrack(track)));
+   row.append(name,actions);
+   jamendoBox.append(row);
+  });
+ }
+}
+
+function render(){
+ const query = $('search').value.trim().toLocaleLowerCase('fr');
+ const local = tracks.filter(track =>
+  track.name.toLocaleLowerCase('fr').includes(query) &&
+  !track.youtubeId && !track.jamendo
+ );
+ list('library-list',local,'library');
+ list('favorites-list',tracks.filter(track => favorites.has(track.id)),'favorites');
+ list('playlist-list',playlist.map(getTrack).filter(Boolean),'playlist');
+ $('count').textContent = local.length + ' morceau(x) dans la bibliothèque affichée.';
+ $('play-list').disabled = !playlist.length;
+ $('prev').disabled = $('next').disabled = !queue.length;
+ renderOffline();
+}
+
+function playQueueIndex(index){
+ if(index < 0 || index >= queue.length) return;
+ position = index;
+ const track = getTrack(queue[index]);
+ if(track) playTrack(track);
+}
+
+function nextTrack(automatic=false){
+ if(!queue.length) return;
+ let index;
+ if(shuffle && queue.length > 1){
+  index = (position + 1 + Math.floor(Math.random() * (queue.length - 1))) % queue.length;
+ }else{
+  index = position + 1;
+ }
+ if(index >= queue.length){
+  if(automatic){
+   say('Fin de la sélection.');
+   return;
+  }
+  index = 0;
+ }
+ playQueueIndex(index);
+}
+
+$('files').onchange = event => {
+ const files = Array.from(event.target.files || []);
+ files.forEach(file => {
+  addTrack({
+   id:newId(),
+   name:file.name.replace(/\.[^.]+$/,''),
+   url:URL.createObjectURL(file),
+   file,
+   remote:false
+  });
+ });
+ render();
+ view('library');
+ say(files.length + ' fichier(s) ajouté(s). Ils restent sur votre appareil.');
+ event.target.value = '';
+};
+
+function addAudioUrl(){
+ const input = $('audio-url');
+ try{
+  const url = new URL(input.value.trim());
+  if(url.protocol !== 'https:') throw new Error('HTTPS requis');
+  const filename = decodeURIComponent(url.pathname.split('/').pop() || '');
+  const name = filename.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim() || url.hostname;
+  const track = addTrack({
+   id:newId('url'),
+   name,
+   url:url.href,
+   remote:true
+  });
+  input.value = '';
+  render();
+  view('library');
+  say(track.id.startsWith('url-') ? 'Lien audio ajouté.' : 'Ce lien est déjà dans la bibliothèque.');
+ }catch(error){
+  say('Saisissez un lien HTTPS direct vers un fichier audio.');
+ }
+}
+$('add-url').onclick = addAudioUrl;
+$('audio-url').onkeydown = event => {
+ if(event.key === 'Enter'){
+  event.preventDefault();
+  addAudioUrl();
+ }
+};
+$('search').oninput = () => {
+ view('library');
+ render();
+};
+$('play-list').onclick = () => {
+ queue = playlist.slice();
+ playQueueIndex(0);
+};
+$('next').onclick = () => nextTrack(false);
+$('prev').onclick = () => {
+ if(!queue.length) return;
+ if(audio.currentTime > 3){
+  audio.currentTime = 0;
+  return;
+ }
+ playQueueIndex((position - 1 + queue.length) % queue.length);
+};
+audio.onended = () => nextTrack(true);
+audio.onerror = () => say('Ce fichier ne peut pas être lu dans ce navigateur.');
+$('shuffle').onclick = function(){
+ shuffle = !shuffle;
+ this.setAttribute('aria-pressed',String(shuffle));
+ this.textContent = 'Aléatoire : ' + (shuffle ? 'oui' : 'non');
+};
+$('repeat').onclick = function(){
+ repeat = !repeat;
+ audio.loop = repeat;
+ this.setAttribute('aria-pressed',String(repeat));
+ this.textContent = 'Répéter : ' + (repeat ? 'oui' : 'non');
+};
+$('timer').onchange = function(){
+ clearTimeout(timer);
+ timer = null;
+ const minutes = Number(this.value);
+ if(minutes){
+  timer = setTimeout(() => {
+   audio.pause();
+   $('timer').value = '0';
+   say('Le minuteur a arrêté la lecture.');
+  },minutes * 60000);
+ }
+};
+
+/* YOUTUBE : recherche API et lecteur intégré officiel */
+function getYoutubeKey(){
+ try{return localStorage.getItem(youtubeStoreKey) || '';}
+ catch(error){return '';}
+}
+$('youtube-key').value = getYoutubeKey();
+
+$('youtube-save').onclick = () => {
+ const key = $('youtube-key').value.trim();
+ if(!key){
+  $('youtube-status').textContent = 'Collez votre clé API avant de l’enregistrer.';
+  return;
+ }
+ try{
+  localStorage.setItem(youtubeStoreKey,key);
+  $('youtube-status').textContent = 'Clé enregistrée dans le stockage local de ce navigateur.';
+ }catch(error){
+  $('youtube-status').textContent = 'Le navigateur ne permet pas de conserver cette clé localement.';
+ }
+};
+$('youtube-clear').onclick = () => {
+ try{localStorage.removeItem(youtubeStoreKey);}catch(error){}
+ $('youtube-key').value = '';
+ $('youtube-status').textContent = 'Clé API effacée du stockage local.';
+};
+
+function playYouTube(track){
+ audio.pause();
+ $('youtube-player-container').hidden = false;
+ $('youtube-playing-title').textContent = track.name;
+ const frame = $('youtube-frame');
+ frame.src = 'https://www.youtube-nocookie.com/embed/' +
+  encodeURIComponent(track.youtubeId) + '?autoplay=1&rel=0';
+ $('now').textContent = 'YouTube : ' + track.name;
+ openPlayer();
+ $('youtube-player-container').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function renderYoutubeResults(items){
+ const box = $('youtube-results');
+ box.replaceChildren();
+ if(!items.length){
+  box.textContent = 'Aucun résultat trouvé.';
+  return;
+ }
+ items.forEach(item => {
+  const id = item.id && item.id.videoId;
+  if(!id) return;
+  const snippet = item.snippet || {};
+  const title = snippet.title || 'Vidéo YouTube';
+  const track = addTrack({
+   id:'youtube-' + id,
+   name:title,
+   youtubeId:id,
+   remote:true
+  });
+  const row = document.createElement('article');
+  row.className = 'result';
+  const image = document.createElement('img');
+  image.src = (snippet.thumbnails && (snippet.thumbnails.medium || snippet.thumbnails.default) || {}).url || '';
+  image.alt = 'Miniature YouTube : ' + title;
+  const info = document.createElement('div');
+  info.className = 'result-info';
+  const heading = document.createElement('strong');
+  heading.textContent = title;
+  const channel = document.createElement('p');
+  channel.className = 'small';
+  channel.textContent = snippet.channelTitle || 'Chaîne YouTube';
+  const actions = document.createElement('div');
+  actions.className = 'actions';
+  actions.append(makeButton('▶ Écouter',() => playYouTube(track)));
+  const add = makeButton(
+   playlist.includes(track.id) ? 'Dans la playlist' : 'Ajouter à ma playlist',
+   () => addToPlaylist(track)
+  );
+  add.disabled = playlist.includes(track.id);
+  actions.append(add);
+  info.append(heading,channel,actions);
+  row.append(image,info);
+  box.append(row);
+ });
+}
+
+async function searchYouTube(){
+ const key = $('youtube-key').value.trim() || getYoutubeKey();
+ const query = $('youtube-query').value.trim();
+ const status = $('youtube-status');
+ if(!key){
+  status.textContent = 'Veuillez saisir votre clé API YouTube Data API v3.';
+  return;
+ }
+ if(!query){
+  status.textContent = 'Saisissez un terme de recherche.';
+  return;
+ }
+ status.textContent = 'Recherche YouTube en cours…';
+ $('youtube-results').replaceChildren();
+ try{
+  const params = new URLSearchParams({
+   part:'snippet',
+   type:'video',
+   maxResults:'12',
+   q:query,
+   key
+  });
+  const response = await fetch(
+   'https://www.googleapis.com/youtube/v3/search?' + params.toString()
+  );
+  const data = await response.json();
+  if(!response.ok){
+   const reason = (data.error && data.error.errors && data.error.errors[0] && data.error.errors[0].reason) || '';
+   if(response.status === 403 && reason.toLowerCase().includes('quota')){
+    throw new Error('Quota API YouTube dépassé. Réessayez après le renouvellement du quota.');
+   }
+   if(response.status === 400 || response.status === 403){
+    throw new Error('Clé API invalide, non autorisée ou API YouTube Data API v3 non activée.');
+   }
+   throw new Error((data.error && data.error.message) || 'Erreur de recherche YouTube.');
+  }
+  renderYoutubeResults(data.items || []);
+  status.textContent = (data.items || []).length + ' résultat(s) trouvé(s).';
+ }catch(error){
+  status.textContent = error.message || 'Impossible de contacter YouTube.';
+ }
+}
+$('youtube-search').onclick = searchYouTube;
+$('youtube-query').onkeydown = event => {
+ if(event.key === 'Enter') searchYouTube();
+};
+
+/* JAMENDO : écoute MP3 et contrôle strict du droit de téléchargement */
+function getJamendoKey(){
+ try{return localStorage.getItem(jamendoStoreKey) || '';}
+ catch(error){return '';}
+}
+$('jamendo-key').value = getJamendoKey();
+
+$('jamendo-save').onclick = () => {
+ const key = $('jamendo-key').value.trim();
+ if(!key){
+  $('jamendo-status').textContent = 'Collez votre Client ID Jamendo avant de l’enregistrer.';
+  return;
+ }
+ try{
+  localStorage.setItem(jamendoStoreKey,key);
+  $('jamendo-status').textContent = 'Client ID enregistré localement.';
+ }catch(error){
+  $('jamendo-status').textContent = 'Impossible d’enregistrer le Client ID dans ce navigateur.';
+ }
+};
+$('jamendo-clear').onclick = () => {
+ try{localStorage.removeItem(jamendoStoreKey);}catch(error){}
+ $('jamendo-key').value = '';
+ $('jamendo-status').textContent = 'Client ID effacé.';
+};
+
+function renderJamendoResults(items){
+ const box = $('jamendo-results');
+ box.replaceChildren();
+ if(!items.length){
+  box.textContent = 'Aucun titre trouvé.';
+  return;
+ }
+ items.forEach(item => {
+  const id = String(item.id || '');
+  if(!id) return;
+  const title = item.name || 'Titre sans nom';
+  const artist = item.artist_name || 'Artiste';
+  const allowed = item.audiodownload_allowed === true;
+  const track = addTrack({
+   id:'jamendo-' + id,
+   name:title + ' — ' + artist,
+   artist,
+   jamendo:true,
+   remote:true,
+   url:item.audio || '',
+   downloadAllowed:allowed,
+   downloadUrl:allowed ? (item.audiodownload || '') : '',
+   filename:title.replace(/[\\/:*?"<>|]/g,'_') + '.mp3',
+   pageUrl:item.shareurl || ('https://www.jamendo.com/track/' + id)
+  });
+
+  track.downloadAllowed = allowed;
+  track.downloadUrl = allowed ? (item.audiodownload || '') : '';
+
+  const row = document.createElement('article');
+  row.className = 'result';
+  if(item.album_image){
+   const image = document.createElement('img');
+   image.src = item.album_image;
+   image.alt = 'Pochette de ' + title;
+   row.append(image);
+  }
+  const info = document.createElement('div');
+  info.className = 'result-info';
+  const heading = document.createElement('strong');
+  heading.textContent = title;
+  const credit = document.createElement('p');
+  credit.className = 'small';
+  credit.textContent = artist + ' — via Jamendo';
+  const page = document.createElement('a');
+  page.href = track.pageUrl;
+  page.target = '_blank';
+  page.rel = 'noopener';
+  page.textContent = 'Voir le titre sur Jamendo';
+  const actions = document.createElement('div');
+  actions.className = 'actions';
+
+  if(track.url){
+   actions.append(makeButton('▶ Écouter',() => {
+    queue = [track.id];
+    position = 0;
+    playTrack(track);
+   }));
+  }
+
+  const add = makeButton(
+   playlist.includes(track.id) ? 'Dans ma playlist' : 'Ajouter à ma playlist',
+   () => addToPlaylist(track)
+  );
+  add.disabled = playlist.includes(track.id);
+  actions.append(add);
+
+  if(allowed && track.downloadUrl){
+   actions.append(makeButton('⬇ Télécharger pour hors connexion',() => {
+    downloadTrack(track);
+    if(!offlineJamendo.some(saved => saved.id === track.id)){
+     offlineJamendo.push(track);
+    }
+    renderOffline();
+   }));
+  }else{
+   const noDownload = document.createElement('span');
+   noDownload.className = 'small';
+   noDownload.textContent = 'Téléchargement non autorisé pour ce titre.';
+   actions.append(noDownload);
+  }
+
+  info.append(heading,credit,page,actions);
+  row.append(info);
+  box.append(row);
+ });
+}
+
+async function searchJamendo(){
+ const key = $('jamendo-key').value.trim() || getJamendoKey();
+ const query = $('jamendo-query').value.trim();
+ const status = $('jamendo-status');
+ if(!key){
+  status.textContent = 'Veuillez saisir votre Client ID Jamendo.';
+  return;
+ }
+ if(!query){
+  status.textContent = 'Saisissez un terme de recherche.';
+  return;
+ }
+ status.textContent = 'Recherche Jamendo en cours…';
+ $('jamendo-results').replaceChildren();
+ try{
+  const params = new URLSearchParams({
+   client_id:key,
+   format:'json',
+   limit:'20',
+   namesearch:query,
+   audioformat:'mp31'
+  });
+  const response = await fetch(
+   'https://api.jamendo.com/v3.0/tracks/?' + params.toString()
+  );
+  if(!response.ok){
+   throw new Error('Erreur de connexion à Jamendo (' + response.status + ').');
+  }
+  const data = await response.json();
+  if(data.headers && data.headers.status === 'failed'){
+   throw new Error(data.headers.error_message || 'Client ID Jamendo refusé.');
+  }
+  const results = data.results || [];
+  renderJamendoResults(results);
+  status.textContent = results.length + ' titre(s) trouvé(s).';
+ }catch(error){
+  status.textContent = error.message || 'Impossible de contacter Jamendo.';
+ }
+}
+$('jamendo-search').onclick = searchJamendo;
+$('jamendo-query').onkeydown = event => {
+ if(event.key === 'Enter') searchJamendo();
+};
+
+/* SOURCES MUSICALES EXTERNES */
+const moods = {
+ 'Détente':'relaxation ambient calm',
+ 'Énergie':'energetic upbeat dance',
+ 'Concentration':'focus instrumental study',
+ 'Découverte':'new independent music'
+};
+
+document.querySelectorAll('[data-free-mood]').forEach(button => {
+ button.onclick = () => {
+  const mood = button.dataset.freeMood;
+  const query = moods[mood];
+  const fma = 'https://freemusicarchive.org/search/?quicksearch=' +
+   encodeURIComponent(query);
+  const cc = 'https://ccmixter.org/search?search=' +
+   encodeURIComponent(query);
+  const box = $('free-links');
+  box.replaceChildren();
+  const a = document.createElement('a');
+  a.className = 'link primary';
+  a.href = fma;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.textContent = 'Rechercher « ' + mood + ' » sur Free Music Archive';
+  const b = document.createElement('a');
+  b.className = 'link primary';
+  b.href = cc;
+  b.target = '_blank';
+  b.rel = 'noopener';
+  b.textContent = 'Rechercher « ' + mood + ' » sur ccMixter';
+  box.append(a,b);
+  $('mood-status').textContent = 'Ambiance sélectionnée : ' + mood + '.';
+ };
+});
+
+document.querySelectorAll('[data-mood]').forEach(button => {
+ button.onclick = () => {
+  const mood = button.dataset.mood;
+  view('discover');
+  const target = document.querySelector('[data-free-mood="' + mood + '"]');
+  if(target) target.click();
+ };
+});
+
+/* APPARENCE : palette, mode clair/sombre et mémorisation */
+const themes = [
+ ['Rose poudré','#efb6cb',340],
+ ['Lavande','#c5b4f3',263],
+ ['Bleu ciel','#acd9f1',202],
+ ['Azur','#A9CBEF',210],
+ ['Menthe','#afe0ca',153],
+ ['Pêche','#f2c3a5',25],
+ ['Jaune vanille','#eadb9b',49],
+ ['Lilas','#d9b8f2',285]
+];
+const themeKey = 'mem-maquette-theme-v3';
+let prefs = {couleur:'#c5b4f3',mode:'clair'};
+let original = true;
+const dots = [];
+
+function applyTheme(){
+ const selected = themes.find(theme => theme[1] === prefs.couleur) || themes[1];
+ const hue = selected[2];
+ const light = prefs.mode === 'clair';
+ document.documentElement.style.setProperty('--accent',prefs.couleur);
+ document.documentElement.style.colorScheme = light ? 'light' : 'dark';
+
+ const values = original ? {
+  '--bg':'#ffffff','--panel':'#ffffff','--text':'#202538',
+  '--muted':'#50586b','--line':'#bcc3d4',
+  '--hero-start':'#eee8fa','--hero-end':'#edf4fa'
+ } : {
+  '--bg':light ? '#ffffff' : `hsl(${hue}, 28%, 11%)`,
+  '--panel':light ? '#ffffff' : `hsl(${hue}, 25%, 17%)`,
+  '--text':light ? '#202538' : '#f6f4fc',
+  '--muted':light ? '#50586b' : '#c3c6d6',
+  '--line':`hsl(${hue}, 22%, ${light ? 65 : 43}%)`,
+  '--hero-start':`hsl(${hue}, ${light ? 65 : 36}%, ${light ? 86 : 27}%)`,
+  '--hero-end':`hsl(${(hue+25)%360}, ${light ? 55 : 30}%, ${light ? 92 : 19}%)`
+ };
+ Object.entries(values).forEach(([key,value]) => {
+  document.documentElement.style.setProperty(key,value);
+ });
+ $('mode-light').setAttribute('aria-pressed',String(light));
+ $('mode-dark').setAttribute('aria-pressed',String(!light));
+ dots.forEach(item => {
+  item.button.setAttribute('aria-pressed',String(item.color === prefs.couleur));
+ });
+}
+
+function saveTheme(){
+ try{
+  localStorage.setItem(themeKey,JSON.stringify(Object.assign({},prefs,{original:original})));
+ }catch(error){}
+}
+
+themes.forEach(([name,color]) => {
+ const button = makeButton(name,() => {
+  prefs.couleur = color;
+  original = false;
+  applyTheme();
+  saveTheme();
+ });
+ dots.push({button,color});
+ $('palette').append(button);
+});
+
+$('appearance-reset').onclick = () => {
+ prefs = {couleur:'#c5b4f3',mode:'clair'};
+ original = true;
+ applyTheme();
+ saveTheme();
+ say('Couleurs d’origine restaurées.');
+};
+$('mode-light').onclick = () => {
+ prefs.mode = 'clair';
+ original = false;
+ applyTheme();
+ saveTheme();
+};
+$('mode-dark').onclick = () => {
+ prefs.mode = 'sombre';
+ original = false;
+ applyTheme();
+ saveTheme();
+};
+
+try{
+ const saved = JSON.parse(localStorage.getItem(themeKey) || 'null');
+ if(saved){
+  if(themes.some(theme => theme[1] === saved.couleur)) prefs.couleur = saved.couleur;
+  if(['clair','sombre'].includes(saved.mode)) prefs.mode = saved.mode;
+  original = saved.original === true &&
+   prefs.couleur === '#c5b4f3' && prefs.mode === 'clair';
+ }
+}catch(error){}
+
+window.addEventListener('pagehide',event => {
+ if(!event.persisted){
+  tracks.forEach(track => {
+   if(track.file) URL.revokeObjectURL(track.url);
+  });
+ }
+});
+
+applyTheme();
+render();
+view('home');
 })();
-</script></body></html>
+</script>
+</body>
+</html>
