@@ -94,6 +94,15 @@ dialog::backdrop{background:#0006}
  nav button,.link{font-size:14px;padding:8px 10px}
 }
 </style>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#171321">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mon Espace Musique">
+<link rel="icon" href="/app-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="https://guerisseur-de-lame.rodolphetorres.workers.dev/logos.JPG">
+<link rel="stylesheet" href="/pwa.css">
+<link rel="stylesheet" href="/modern.css">
 </head>
 <body>
 <main>
@@ -126,8 +135,8 @@ dialog::backdrop{background:#0006}
  <button data-view="playlist" aria-pressed="false">Ma playlist</button>
  <button data-view="offline" aria-pressed="false">Hors connexion</button>
  <button data-view="discover" aria-pressed="false">Découvrir</button>
- <a class="link" href="https://www.youtube.com/" target="_blank"
- rel="noopener">YouTube</a>
+ <a class="link" href="/radio.html">Radios</a>
+ <a class="link" href="/youtube.html">YouTube</a>
 </nav>
 
 <div id="dock">
@@ -179,6 +188,13 @@ dialog::backdrop{background:#0006}
    <option value="30">30 minutes</option>
    <option value="60">60 minutes</option>
   </select>
+ </div>
+ <div id="youtube-player-container" hidden>
+  <h3 id="youtube-playing-title">Lecture YouTube</h3>
+  <iframe id="youtube-frame" class="player-frame" title="Lecteur vidéo YouTube"
+   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+   referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+  <p class="small">Lecture intégrée officielle YouTube. Si une vidéo interdit l'intégration, choisissez un autre résultat.</p>
  </div>
  <p class="small">Fermer le lecteur ne coupe pas la musique.</p>
 </dialog>
@@ -287,29 +303,7 @@ dialog::backdrop{background:#0006}
    placeholder="Collez votre clé API ici">
   </div>
   <div class="actions">
-   <button id="youtube-save">Enregistrer la clé</button>
-   <button id="youtube-edit" hidden>Modifier la clé</button>
-  </div>
-  <div class="field">
-   <label for="youtube-query">Rechercher sur YouTube</label>
-   <input id="youtube-query" type="search"
-   placeholder="Ex. musique relaxante, piano, jazz…">
-  </div>
-  <button class="primary" id="youtube-search">Rechercher sur YouTube</button>
-  <p id="youtube-status" class="small" role="status" aria-live="polite"></p>
-  <div id="youtube-results"></div>
-  <div id="youtube-player-container" hidden>
-   <h3 id="youtube-playing-title">Lecture YouTube</h3>
-   <iframe id="youtube-frame" class="player-frame"
-   title="Lecteur vidéo YouTube"
-   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-   referrerpolicy="strict-origin-when-cross-origin"
-   allowfullscreen></iframe>
-   <p class="small">
-    Lecture intégrée officielle YouTube. La vidéo reste hébergée
-    et diffusée par YouTube.
-   </p>
-  </div>
+   
  </section>
 
  <section class="source-block">
@@ -442,8 +436,80 @@ let shuffle = false;
 let repeat = false;
 let timer = null;
 let nextLocalId = 1;
+let storageReady = false;
+let storageDb = null;
 
 const say = message => $('status').textContent = message;
+
+/* Sauvegarde locale persistante : fichiers audio, favoris et playlist */
+function openMusicDatabase(){
+ return new Promise((resolve,reject)=>{
+  if(!('indexedDB' in window)){reject(new Error('Le stockage local persistant n’est pas disponible dans ce navigateur.'));return}
+  const request=indexedDB.open('mon-espace-musique-local',1);
+  request.onupgradeneeded=()=>{
+   const db=request.result;
+   if(!db.objectStoreNames.contains('state'))db.createObjectStore('state',{keyPath:'id'});
+  };
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error||new Error('Ouverture du stockage impossible.'));
+ });
+}
+function saveMusicState(){
+ if(!storageReady||!storageDb)return;
+ const snapshot={
+  id:'main',
+  tracks:tracks.map(track=>({
+   id:track.id,name:track.name,artist:track.artist||'',url:track.file?'':(track.url||''),
+   fileData:track.file||null,fileName:track.file?.name||'',fileType:track.file?.type||'audio/*',
+   remote:!!track.remote,jamendo:!!track.jamendo,youtubeId:track.youtubeId||'',
+   downloadAllowed:!!track.downloadAllowed,downloadUrl:track.downloadUrl||'',
+   filename:track.filename||'',pageUrl:track.pageUrl||''
+  })),
+  favorites:[...favorites],playlist:[...playlist],
+  offlineJamendo:offlineJamendo.map(track=>({
+   id:track.id,name:track.name,artist:track.artist||'',url:track.url||'',
+   remote:!!track.remote,jamendo:!!track.jamendo,downloadUrl:track.downloadUrl||'',
+   filename:track.filename||'',pageUrl:track.pageUrl||'',downloadAllowed:!!track.downloadAllowed
+  }))
+ };
+ try{
+  const tx=storageDb.transaction('state','readwrite');
+  tx.objectStore('state').put(snapshot);
+  tx.onerror=()=>say('La sauvegarde locale a échoué. Vérifiez l’espace disponible sur votre appareil.');
+ }catch(error){say('La sauvegarde locale est momentanément indisponible.')}
+}
+async function restoreMusicState(){
+ try{
+  storageDb=await openMusicDatabase();
+  const saved=await new Promise((resolve,reject)=>{
+   const request=storageDb.transaction('state','readonly').objectStore('state').get('main');
+   request.onsuccess=()=>resolve(request.result||null);
+   request.onerror=()=>reject(request.error);
+  });
+  if(saved){
+   tracks=(saved.tracks||[]).map(item=>{
+    const track={...item};
+    delete track.fileData;delete track.fileName;delete track.fileType;
+    if(item.fileData){
+     const blob=item.fileData;
+     track.file=blob instanceof File?blob:new File([blob],item.fileName||item.name,{type:item.fileType||blob.type||'audio/*'});
+     track.url=URL.createObjectURL(track.file);
+    }
+    return track;
+   });
+   favorites=new Set((saved.favorites||[]).filter(id=>tracks.some(track=>track.id===id)));
+   playlist=(saved.playlist||[]).filter(id=>tracks.some(track=>track.id===id));
+   offlineJamendo=saved.offlineJamendo||[];
+  }
+  storageReady=true;
+  syncReaderPlaylist();
+  render();
+  say(saved?'Votre bibliothèque et vos listes ont été restaurées depuis cet appareil.':'Votre espace est prêt. Les prochains ajouts seront sauvegardés sur cet appareil.');
+ }catch(error){
+  storageReady=false;
+  say('Sauvegarde persistante indisponible : les ajouts resteront temporaires dans cette session.');
+ } 
+}
 const youtubeStoreKey = 'mon-espace-musique-youtube-key';
 const jamendoStoreKey = 'mon-espace-musique-jamendo-id';
 
@@ -490,6 +556,37 @@ document.querySelectorAll('[data-add]').forEach(button => {
  button.onclick = () => $('files').click();
 });
 
+function syncReaderPlaylist(){
+ try{
+  const key='mem-playlists-v1',raw=localStorage.getItem(key);
+  let lists=[];
+  if(raw){
+   const parsed=JSON.parse(raw);
+   const valid=Array.isArray(parsed)&&parsed.length<=100&&parsed.every(p=>
+    p&&typeof p.name==='string'&&p.name.length<=120&&Array.isArray(p.items)&&
+    p.items.length<=5000&&p.items.every(item=>typeof item==='string'&&item.length<=2000)
+   );
+   if(!valid)throw Error('Les playlists existantes ne sont pas dans un format reconnu.');
+   lists=parsed;
+  }
+  let target=lists.find(p=>p.name==='Ajouts du lecteur');
+  if(!target){
+   if(lists.length>=100)throw Error('La limite de 100 playlists est atteinte.');
+   target={name:'Ajouts du lecteur',items:[]};lists.push(target);
+  }
+  const items=playlist.map(id=>getTrack(id)).filter(Boolean).map(track=>{
+   const link=track.youtubeId?'https://www.youtube.com/watch?v='+track.youtubeId:(track.pageUrl||track.url||'');
+   return (link?track.name+' — '+link:track.name).slice(0,2000);
+  });
+  if(items.length>5000)throw Error('La limite de 5 000 titres est atteinte.');
+  target.items=items;
+  localStorage.setItem(key,JSON.stringify(lists));
+ }catch(error){
+  say('Le morceau reste dans Ma playlist du lecteur, mais la synchronisation avec la page Playlists a échoué : '+error.message);
+  return false;
+ }
+ return true;
+}
 function addToPlaylist(track){
  if(!track) return false;
  if(playlist.includes(track.id)){
@@ -498,7 +595,8 @@ function addToPlaylist(track){
  }
  playlist.push(track.id);
  render();
- say('Morceau ajouté à votre playlist.');
+ const synced=syncReaderPlaylist();
+ say(synced?'Morceau ajouté à Ma playlist et synchronisé avec la page Playlists.':'Morceau ajouté à Ma playlist du lecteur.');
  return true;
 }
 
@@ -711,6 +809,7 @@ function renderOffline(){
 }
 
 function render(){
+ saveMusicState();
  const query = $('search').value.trim().toLocaleLowerCase('fr');
  const local = tracks.filter(track =>
   track.name.toLocaleLowerCase('fr').includes(query) &&
@@ -931,15 +1030,20 @@ youtubePasswordInput.onkeydown = event => {
 };
 
 function playYouTube(track){
+ if(!track || !/^[A-Za-z0-9_-]{11}$/.test(track.youtubeId||'')){
+  say('Cette vidéo YouTube ne possède pas d’identifiant valide.');
+  return;
+ }
  audio.pause();
+ $('audio').removeAttribute('src');
+ $('audio').load();
  $('youtube-player-container').hidden = false;
  $('youtube-playing-title').textContent = track.name;
  const frame = $('youtube-frame');
  frame.src = 'https://www.youtube-nocookie.com/embed/' +
-  encodeURIComponent(track.youtubeId) + '?autoplay=1&rel=0';
+  encodeURIComponent(track.youtubeId) + '?autoplay=1&playsinline=1&rel=0';
  $('now').textContent = 'YouTube : ' + track.name;
  openPlayer();
- $('youtube-player-container').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
 function renderYoutubeResults(items){
@@ -1214,43 +1318,37 @@ function renderJamendoResults(items){
  });
 }
 
+let jamendoSearchRun=0;
 async function searchJamendo(){
- const key = $('jamendo-key').value.trim() || getJamendoKey();
- const query = $('jamendo-query').value.trim();
- const status = $('jamendo-status');
- if(!key){
-  status.textContent = 'Veuillez saisir votre Client ID Jamendo.';
-  return;
- }
- if(!query){
-  status.textContent = 'Saisissez un terme de recherche.';
-  return;
- }
- status.textContent = 'Recherche Jamendo en cours…';
+ const key=$('jamendo-key').value.trim()||getJamendoKey();
+ const query=$('jamendo-query').value.trim();
+ const status=$('jamendo-status'),button=$('jamendo-search');
+ if(!key){status.textContent='Il manque le Client ID Jamendo. Collez-le puis appuyez sur Enregistrer le Client ID.';return}
+ if(!query){status.textContent='Saisissez un titre, un artiste, un album ou un style musical.';return}
+ const run=++jamendoSearchRun;
+ button.disabled=true;
+ status.textContent='Recherche Jamendo en cours…';
  $('jamendo-results').replaceChildren();
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
  try{
-  const params = new URLSearchParams({
-   client_id:key,
-   format:'json',
-   limit:'20',
-   namesearch:query,
-   audioformat:'mp31'
+  const params=new URLSearchParams({
+   client_id:key,format:'json',limit:'20',search:query,
+   audioformat:'mp32',type:'single albumtrack'
   });
-  const response = await fetch(
-   'https://api.jamendo.com/v3.0/tracks/?' + params.toString()
-  );
-  if(!response.ok){
-   throw new Error('Erreur de connexion à Jamendo (' + response.status + ').');
-  }
-  const data = await response.json();
-  if(data.headers && data.headers.status === 'failed'){
-   throw new Error(data.headers.error_message || 'Client ID Jamendo refusé.');
-  }
-  const results = data.results || [];
+  const response=await fetch('https://api.jamendo.com/v3.0/tracks/?'+params.toString(),{signal:controller.signal});
+  let data;
+  try{data=await response.json()}catch{throw Error('Jamendo a renvoyé une réponse illisible. Vérifiez votre connexion et votre Client ID.')}
+  if(!response.ok)throw Error('Jamendo répond avec une erreur HTTP '+response.status+'.');
+  if(data.headers&&data.headers.status==='failed')throw Error(data.headers.error_message||'Jamendo a refusé le Client ID ou la recherche.');
+  const results=Array.isArray(data.results)?data.results:[];
+  if(run!==jamendoSearchRun)return;
   renderJamendoResults(results);
-  status.textContent = results.length + ' titre(s) trouvé(s).';
+  status.textContent=results.length?results.length+' titre(s) trouvé(s) sur Jamendo.':'Aucun résultat. Essayez un autre titre, artiste ou style.';
  }catch(error){
-  status.textContent = error.message || 'Impossible de contacter Jamendo.';
+  if(run===jamendoSearchRun)status.textContent=error.name==='AbortError'?'Jamendo met trop de temps à répondre. Réessayez.':(error.message||'Impossible de contacter Jamendo.');
+ }finally{
+  clearTimeout(timeout);
+  if(run===jamendoSearchRun)button.disabled=false;
  }
 }
 $('jamendo-search').onclick = searchJamendo;
@@ -1404,9 +1502,10 @@ window.addEventListener('pagehide',event => {
 });
 
 applyTheme();
-render();
 view('home');
+restoreMusicState();
 })();
 </script>
+<script src="/pwa.js" defer></script>
 </body>
 </html>

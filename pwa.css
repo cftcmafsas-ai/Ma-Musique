@@ -1,0 +1,28 @@
+:root{color-scheme:light dark}
+.pwa-install{
+ position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:150;
+ display:inline-flex;align-items:center;gap:9px;padding:12px 16px;
+ border:1px solid rgba(255,255,255,.18);border-radius:999px;
+ background:#21172f;color:#fff;font:650 14px/1.2 system-ui,sans-serif;
+ box-shadow:0 10px 28px rgba(18,12,32,.25);cursor:pointer
+}
+.pwa-install:hover{transform:translateY(-2px)}
+.pwa-install[hidden]{display:none}
+.pwa-install svg{width:18px;height:18px;flex:none}
+.pwa-help{
+ position:fixed;inset:0;z-index:220;display:grid;place-items:center;
+ padding:20px;background:rgba(8,8,14,.68);backdrop-filter:blur(8px)
+}
+.pwa-help[hidden]{display:none}
+.pwa-help-card{
+ width:min(440px,100%);padding:24px;border-radius:24px;
+ background:#fff;color:#242033;box-shadow:0 24px 80px rgba(0,0,0,.3)
+}
+.pwa-help-card h2{margin:0 0 12px;font-size:24px}
+.pwa-help-card p{line-height:1.55}
+.pwa-help-card button{min-height:44px;padding:10px 16px;border:0;border-radius:12px;background:#7650b8;color:#fff;font:650 15px system-ui;cursor:pointer}
+@media(max-width:520px){.pwa-install{left:10px;bottom:calc(10px + env(safe-area-inset-bottom));padding:11px 13px;font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.pwa-install{transition:transform .18s ease,box-shadow .18s ease}}
+
+.pwa-install{bottom:calc(16px + env(safe-area-inset-bottom))}
+@media(max-width:650px){.pwa-install{bottom:calc(82px + env(safe-area-inset-bottom))}}

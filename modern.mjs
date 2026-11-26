@@ -30,6 +30,9 @@ body.mem-dark .mem-nav{background:rgba(18,20,32,.93)!important;border-top-color:
 .mem-nav button{flex:0 0 auto;min-height:48px!important;padding:8px 14px!important;border-radius:14px!important}
 @media(min-width:760px){.mem-nav{position:sticky!important;top:0;bottom:auto;border-radius:0 0 22px 22px!important;padding:12px 18px!important}.mem-nav a{font-size:14px!important}}
 .mem-version{margin:28px 0 110px!important;text-align:center;font-size:13px!important;opacity:.65}
+#mem-floating-controls{position:fixed!important;right:16px!important;bottom:calc(16px + env(safe-area-inset-bottom))!important;z-index:180!important;display:flex!important;gap:10px!important;align-items:center!important}
+#mem-floating-controls button{min-height:46px!important;padding:10px 16px!important;border-radius:999px!important;background:rgba(35,25,52,.96)!important;color:#fff!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:0 10px 30px rgba(24,15,40,.25)!important}
+@media(max-width:600px){#mem-floating-controls{right:10px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;gap:7px!important}#mem-floating-controls button{min-height:42px!important;padding:8px 12px!important;font-size:13px!important}}
 @media(min-width:760px){.mem-version{margin-bottom:28px!important}}
 a{color:#5b3b89;text-decoration:none;font-weight:600}
 body.mem-dark a{color:#d3bcff}
