@@ -1,13 +1,7 @@
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type"
-};
-
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", ...corsHeaders }
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
   });
 }
 
@@ -26,8 +20,8 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === "/api/youtube-edit-auth") {
-      if (request.method === "OPTIONS") {
-        return new Response(null, { status: 204, headers: corsHeaders });
+      if (request.headers.get("Origin") !== url.origin) {
+        return json({ error: "Origine non autorisée." }, 403);
       }
       if (request.method !== "POST") {
         return json({ error: "Méthode non autorisée." }, 405);
