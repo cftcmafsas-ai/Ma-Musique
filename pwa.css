@@ -23,3 +23,6 @@
 .pwa-help-card button{min-height:44px;padding:10px 16px;border:0;border-radius:12px;background:#7650b8;color:#fff;font:650 15px system-ui;cursor:pointer}
 @media(max-width:520px){.pwa-install{left:10px;bottom:calc(10px + env(safe-area-inset-bottom));padding:11px 13px;font-size:13px}}
 @media(prefers-reduced-motion:no-preference){.pwa-install{transition:transform .18s ease,box-shadow .18s ease}}
+
+.pwa-install{bottom:calc(16px + env(safe-area-inset-bottom))}
+@media(max-width:650px){.pwa-install{bottom:calc(82px + env(safe-area-inset-bottom))}}
