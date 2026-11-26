@@ -136,3 +136,22 @@ dialog::backdrop{background:rgba(19,14,29,.58);backdrop-filter:blur(6px)}
   body{font-size:15px!important}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+
+/* Navigation commune des pages secondaires */
+.mem-page-nav{
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;
+ margin:0 auto 26px;padding:9px;border:1px solid var(--mem-line);
+ border-radius:20px;background:rgba(255,255,255,.82);
+ box-shadow:0 10px 30px rgba(38,27,61,.06);backdrop-filter:blur(16px)
+}
+.mem-page-nav a{
+ display:inline-flex;align-items:center;justify-content:center;min-height:42px;
+ padding:9px 15px;border-radius:13px;color:#5e536f;font-size:14px;
+ font-weight:720;text-decoration:none;transition:background .18s ease,transform .18s ease
+}
+.mem-page-nav a:hover,.mem-page-nav a[aria-current=page]{background:#eee8fa;color:#56368d}
+.mem-page-nav a[aria-current=page]{box-shadow:inset 0 0 0 1px rgba(139,99,216,.16)}
+@media(max-width:760px){
+ .mem-page-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:20px}
+ .mem-page-nav a{min-width:0;padding:8px 4px;font-size:13px}
+}
