@@ -165,3 +165,90 @@ nav[aria-label="Espaces musicaux"] a{display:block;padding:22px!important;border
 nav[aria-label="Espaces musicaux"] a:hover{transform:translateY(-3px);box-shadow:var(--mem-shadow)}
 nav[aria-label="Espaces musicaux"] a .small{display:block;margin-top:6px}
 @media(max-width:560px){nav[aria-label="Espaces musicaux"]{grid-template-columns:1fr}.mem-page-brand{justify-content:flex-start}}
+
+
+/* Renforcement visuel — thème violet/lavande réellement visible */
+:root{
+  --bg:#f4f0fa;
+  --panel:#ffffff;
+  --text:#261b38;
+  --muted:#6f647d;
+  --line:rgba(88,61,133,.19);
+  --accent:#8d63d7;
+  --hero-start:#e9def9;
+  --hero-end:#e1eff8;
+  color-scheme:light;
+}
+html{background:#f4f0fa!important}
+body{
+ background:
+  radial-gradient(ellipse at 7% 0%,rgba(157,119,220,.25),transparent 38%),
+  radial-gradient(ellipse at 96% 18%,rgba(107,177,211,.20),transparent 35%),
+  linear-gradient(180deg,#f7f3fc 0%,#f1f4fa 100%)!important;
+}
+main{padding-top:30px!important}
+.entete,.mem-page-brand{position:relative}
+.entete{padding:24px 16px 22px!important;margin:8px auto 22px!important;border:1px solid rgba(139,99,215,.15);border-radius:28px;background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(239,231,250,.88));box-shadow:0 16px 42px rgba(49,32,78,.09)}
+.entete .logo-r{
+ width:88px!important;height:88px!important;
+ border:4px solid #8d63d7!important;
+ background:#171321!important;
+ box-shadow:0 0 0 7px rgba(141,99,215,.13),0 14px 30px rgba(35,24,57,.18)!important;
+}
+.mem-page-brand{
+ min-height:92px;padding:14px 18px!important;
+ border:1px solid rgba(139,99,215,.16);border-radius:24px;
+ background:linear-gradient(120deg,rgba(255,255,255,.96),rgba(239,231,250,.9));
+ box-shadow:0 12px 34px rgba(49,32,78,.075);
+}
+.mem-page-brand img{
+ width:68px!important;height:68px!important;
+ border:3px solid #8d63d7!important;background:#171321!important;
+ box-shadow:0 0 0 6px rgba(141,99,215,.12),0 10px 24px rgba(35,24,57,.15)!important;
+}
+nav[aria-label="Navigation principale"]{
+ background:rgba(255,255,255,.92)!important;
+ border-color:rgba(115,82,169,.20)!important;
+ box-shadow:0 12px 32px rgba(49,32,78,.09)!important;
+}
+nav[aria-label="Navigation principale"] button[aria-pressed=true]{
+ background:linear-gradient(135deg,#eee5fb,#e3eafa)!important;
+ color:#57368e!important;
+ box-shadow:inset 0 0 0 1px rgba(141,99,215,.20)!important;
+}
+.hero{
+ background:linear-gradient(125deg,#e9def9 0%,#e8f0fa 55%,#e0eff4 100%)!important;
+ border-color:rgba(141,99,215,.24)!important;
+}
+.card,.notice,.empty,.autres,.player,fieldset{
+ background:rgba(255,255,255,.94)!important;
+ border-color:rgba(88,61,133,.17)!important;
+ box-shadow:0 14px 36px rgba(49,32,78,.075)!important;
+}
+.card{border-radius:22px!important}
+.notice{background:linear-gradient(115deg,#f3edfc,#edf5fa)!important}
+input,select,textarea{
+ background:#fff!important;border-color:rgba(88,61,133,.22)!important;
+}
+button,.link{border-color:rgba(88,61,133,.20)!important}
+button.primary,button[type=submit],.primary{
+ background:linear-gradient(135deg,#946bdc,#7047b6)!important;
+ color:#fff!important;
+}
+.result{border-bottom-color:rgba(88,61,133,.16)!important}
+.mem-page-nav{
+ background:rgba(255,255,255,.92)!important;
+ border-color:rgba(115,82,169,.20)!important;
+ box-shadow:0 12px 32px rgba(49,32,78,.08)!important;
+}
+.mem-page-nav a[aria-current=page]{background:#eee5fb!important;color:#57368e!important}
+#dock button,#mem-floating-controls button{
+ background:linear-gradient(135deg,#241a35,#171321)!important;
+ border:1px solid rgba(190,164,239,.42)!important;
+}
+@media(max-width:760px){
+ .entete{margin:4px auto 16px!important;padding:20px 12px!important}
+ .mem-page-brand{min-height:78px;padding:10px 12px!important}
+ .mem-page-brand img{width:58px!important;height:58px!important}
+ main{padding-top:16px!important}
+}
