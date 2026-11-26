@@ -1,0 +1,20 @@
+{
+  "name": "Mon Espace Musique",
+  "short_name": "Mon Espace Musique",
+  "description": "Votre bibliothèque musicale et votre lecteur personnel.",
+  "lang": "fr-FR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#c5b4f3",
+  "icons": [
+    {
+      "src": "/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
