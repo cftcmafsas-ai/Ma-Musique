@@ -94,6 +94,14 @@ dialog::backdrop{background:#0006}
  nav button,.link{font-size:14px;padding:8px 10px}
 }
 </style>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#171321">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mon Espace Musique">
+<link rel="icon" href="/app-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="https://guerisseur-de-lame.rodolphetorres.workers.dev/logos.JPG">
+<link rel="stylesheet" href="/pwa.css">
 </head>
 <body>
 <main>
@@ -1408,5 +1416,6 @@ render();
 view('home');
 })();
 </script>
+<script src="/pwa.js" defer></script>
 </body>
 </html>
