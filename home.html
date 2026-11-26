@@ -37,7 +37,7 @@ COULEURS.forEach(function(c){var b=document.createElement('button');b.type='butt
 origine.onclick=reinitialiser;fermer.onclick=refermer;btn.onclick=ouvrir;
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&pan.classList.contains('cp-ouvert'))refermer()});
 var s=lire(CLE);if(s&&COULEURS.some(function(c){return c[1]===s}))appliquer(s);
-if(lire(FERME)==='1'){btn.style.display='block'}else{ouvrir()}
+pan.classList.remove('cp-ouvert');pan.setAttribute('aria-hidden','true');body.classList.remove('cp-ouvert');btn.style.display='block';
 })();
 </script>
 <script src="/pwa.js" defer></script></body></html>
