@@ -19,15 +19,29 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.pathname === "/api/youtube-edit-auth" || url.pathname === "/api/jamendo-edit-auth") {
+    const secretName = url.pathname === "/api/youtube-edit-auth"
+      ? "YOUTUBE_EDIT_PASSWORD"
+      : url.pathname === "/api/jamendo-edit-auth"
+        ? "JAMENDO_EDIT_PASSWORD"
+        : null;
+
+    if (secretName) {
       if (request.headers.get("Origin") !== url.origin) {
         return json({ error: "Origine non autorisée." }, 403);
       }
       if (request.method !== "POST") {
         return json({ error: "Méthode non autorisée." }, 405);
       }
-      if (!env.YOUTUBE_EDIT_PASSWORD) {
-        return json({ error: "La protection n'est pas configurée sur le serveur." }, 503);
+
+      // Compatibilité temporaire : si le secret Jamendo dédié n'est pas
+      // encore défini dans Cloudflare, l'ancien secret commun reste accepté.
+      const expectedPassword = env[secretName] ||
+        (secretName === "JAMENDO_EDIT_PASSWORD" ? env.YOUTUBE_EDIT_PASSWORD : "");
+
+      if (!expectedPassword) {
+        return json({
+          error: "La protection n'est pas configurée sur le serveur."
+        }, 503);
       }
 
       let body;
@@ -38,7 +52,7 @@ export default {
       }
 
       const password = typeof body.password === "string" ? body.password : "";
-      if (!password || !equalSecret(password, env.YOUTUBE_EDIT_PASSWORD)) {
+      if (!password || !equalSecret(password, expectedPassword)) {
         return json({ error: "Mot de passe incorrect." }, 401);
       }
 
