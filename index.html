@@ -292,18 +292,27 @@ dialog::backdrop{background:#0006}
 
  <section class="source-block">
   <h2>YouTube</h2>
-  <p>
-   Recherche dans le catalogue YouTube avec votre propre clé API.
-   La lecture se fait dans le lecteur officiel intégré.
-   Aucun téléchargement YouTube n'est proposé.
-  </p>
+  <p>Recherchez une playlist YouTube ou collez directement son lien. La playlist s'ouvre dans le lecteur intégré officiel, sans téléchargement.</p>
   <div class="field">
    <label for="youtube-key">Votre clé API YouTube Data API v3</label>
-   <input id="youtube-key" type="password" autocomplete="off"
-   placeholder="Collez votre clé API ici">
+   <input id="youtube-key" type="password" autocomplete="off" placeholder="Collez votre clé API ici">
   </div>
   <div class="actions">
-   
+   <button id="youtube-save" class="primary" type="button">Enregistrer la clé API</button>
+   <button id="youtube-edit" type="button" hidden>Modifier la clé API</button>
+  </div>
+  <div class="field">
+   <label for="youtube-query">Rechercher une playlist YouTube</label>
+   <input id="youtube-query" type="search" placeholder="Nom de la playlist ou thème musical">
+  </div>
+  <button id="youtube-search" class="primary" type="button">Rechercher les playlists</button>
+  <div class="field">
+   <label for="youtube-playlist-url">Ou coller le lien d'une playlist YouTube</label>
+   <input id="youtube-playlist-url" type="url" placeholder="https://www.youtube.com/playlist?list=…">
+  </div>
+  <button id="youtube-load-link" type="button">Charger cette playlist</button>
+  <p id="youtube-status" class="small" role="status" aria-live="polite"></p>
+  <div id="youtube-results"></div>
  </section>
 
  <section class="source-block">
@@ -427,6 +436,8 @@ const audio = $('audio');
 
 let tracks = [];
 let favorites = new Set();
+let youtubePlaylists = [];
+let youtubePlaylistFavorites = new Set();
 let playlist = [];
 let offlineJamendo = [];
 let queue = [];
@@ -466,6 +477,8 @@ function saveMusicState(){
    filename:track.filename||'',pageUrl:track.pageUrl||''
   })),
   favorites:[...favorites],playlist:[...playlist],
+  youtubePlaylists:youtubePlaylists,
+  youtubePlaylistFavorites:[...youtubePlaylistFavorites],
   offlineJamendo:offlineJamendo.map(track=>({
    id:track.id,name:track.name,artist:track.artist||'',url:track.url||'',
    remote:!!track.remote,jamendo:!!track.jamendo,downloadUrl:track.downloadUrl||'',
@@ -499,6 +512,8 @@ async function restoreMusicState(){
    });
    favorites=new Set((saved.favorites||[]).filter(id=>tracks.some(track=>track.id===id)));
    playlist=(saved.playlist||[]).filter(id=>tracks.some(track=>track.id===id));
+   youtubePlaylists=Array.isArray(saved.youtubePlaylists)?saved.youtubePlaylists.filter(p=>p&&/^[A-Za-z0-9_-]{10,}$/.test(p.id)&&typeof p.title==='string').slice(0,100):[];
+   youtubePlaylistFavorites=new Set((saved.youtubePlaylistFavorites||[]).filter(id=>youtubePlaylists.some(p=>p.id===id)));
    offlineJamendo=saved.offlineJamendo||[];
   }
   storageReady=true;
@@ -817,6 +832,7 @@ function render(){
  );
  list('library-list',local,'library');
  list('favorites-list',tracks.filter(track => favorites.has(track.id)),'favorites');
+ renderYoutubePlaylistFavorites();
  list('playlist-list',playlist.map(getTrack).filter(Boolean),'playlist');
  $('count').textContent = local.length + ' morceau(x) dans la bibliothèque affichée.';
  $('play-list').disabled = !playlist.length;
@@ -1029,6 +1045,76 @@ youtubePasswordInput.onkeydown = event => {
  }
 };
 
+function playYouTubePlaylist(item){
+ if(!item || !/^[A-Za-z0-9_-]{10,}$/.test(item.id||'')){
+  say('Cette playlist YouTube ne possède pas d’identifiant valide.');
+  return;
+ }
+ audio.pause();
+ audio.removeAttribute('src');
+ audio.load();
+ $('youtube-player-container').hidden=false;
+ $('youtube-playing-title').textContent=item.title;
+ $('youtube-frame').src='https://www.youtube-nocookie.com/embed/videoseries?list='+encodeURIComponent(item.id)+'&autoplay=1&playsinline=1&rel=0';
+ $('now').textContent='Playlist YouTube : '+item.title;
+ openPlayer();
+ say('Playlist YouTube chargée dans le lecteur. La lecture et l’enchaînement des titres sont gérés par YouTube.');
+}
+function saveYoutubePlaylists(){
+ saveMusicState();
+}
+function addYoutubePlaylist(item){
+ const id=String(item.id||'');
+ if(!/^[A-Za-z0-9_-]{10,}$/.test(id)) return null;
+ let saved=youtubePlaylists.find(p=>p.id===id);
+ if(!saved){
+  if(youtubePlaylists.length>=100){say('Maximum 100 playlists YouTube enregistrées.');return null}
+  saved={id,title:String(item.title||'Playlist YouTube').slice(0,200),channel:String(item.channel||'').slice(0,120),thumbnail:String(item.thumbnail||'')};
+  youtubePlaylists.push(saved);
+ }else{
+  saved.title=String(item.title||saved.title).slice(0,200);
+  saved.channel=String(item.channel||saved.channel).slice(0,120);
+  saved.thumbnail=String(item.thumbnail||saved.thumbnail);
+ }
+ saveYoutubePlaylists();
+ return saved;
+}
+function toggleYoutubePlaylistFavorite(item){
+ const saved=addYoutubePlaylist(item);
+ if(!saved)return;
+ if(youtubePlaylistFavorites.has(saved.id)) youtubePlaylistFavorites.delete(saved.id);
+ else youtubePlaylistFavorites.add(saved.id);
+ saveYoutubePlaylists();
+ render();
+ say(youtubePlaylistFavorites.has(saved.id)?'Playlist ajoutée aux favoris.':'Playlist retirée des favoris.');
+}
+function renderYoutubePlaylistFavorites(){
+ const box=$('favorites-list');
+ youtubePlaylists.filter(item=>youtubePlaylistFavorites.has(item.id)).forEach(item=>{
+  const row=document.createElement('article');
+  row.className='result';
+  const title=document.createElement('strong');
+  title.textContent=item.title;
+  const channel=document.createElement('p');
+  channel.className='small';
+  channel.textContent=(item.channel?item.channel+' — ':'')+'Playlist YouTube';
+  const actions=document.createElement('div');
+  actions.className='actions';
+  actions.append(makeButton('▶ Écouter la playlist',()=>playYouTubePlaylist(item)));
+  actions.append(makeButton('Retirer des favoris',()=>toggleYoutubePlaylistFavorite(item)));
+  row.append(title,channel,actions);
+  box.append(row);
+ });
+}
+function parseYoutubePlaylistId(value){
+ try{
+  const url=new URL(value.trim());
+  const host=url.hostname.toLowerCase().replace(/^www\./,'');
+  if(!['youtube.com','m.youtube.com','music.youtube.com','youtu.be'].includes(host))return '';
+  const id=url.searchParams.get('list')||'';
+  return /^[A-Za-z0-9_-]{10,}$/.test(id)?id:'';
+ }catch{return ''}
+}
 function playYouTube(track){
  if(!track || !/^[A-Za-z0-9_-]{11}$/.test(track.youtubeId||'')){
   say('Cette vidéo YouTube ne possède pas d’identifiant valide.');
@@ -1091,6 +1177,36 @@ function renderYoutubeResults(items){
  });
 }
 
+function renderYoutubePlaylistResults(items){
+ const box=$('youtube-results');
+ box.replaceChildren();
+ if(!items.length){box.textContent='Aucune playlist trouvée.';return}
+ items.forEach(result=>{
+  const id=result.id&&result.id.playlistId;
+  if(!id)return;
+  const snippet=result.snippet||{};
+  const item=addYoutubePlaylist({
+   id,title:snippet.title||'Playlist YouTube',
+   channel:snippet.channelTitle||'',
+   thumbnail:(snippet.thumbnails&&(snippet.thumbnails.medium||snippet.thumbnails.default)||{}).url||''
+  });
+  if(!item)return;
+  const row=document.createElement('article');
+  row.className='result';
+  if(item.thumbnail){
+   const image=document.createElement('img');
+   image.src=item.thumbnail;image.alt='Miniature : '+item.title;row.append(image);
+  }
+  const info=document.createElement('div');info.className='result-info';
+  const title=document.createElement('strong');title.textContent=item.title;
+  const channel=document.createElement('p');channel.className='small';channel.textContent=item.channel;
+  const actions=document.createElement('div');actions.className='actions';
+  actions.append(makeButton('▶ Écouter',()=>playYouTubePlaylist(item)));
+  actions.append(makeButton(youtubePlaylistFavorites.has(id)?'Retirer des favoris':'Ajouter aux favoris',()=>toggleYoutubePlaylistFavorite(item)));
+  info.append(title,channel,actions);row.append(info);box.append(row);
+ });
+ saveMusicState();
+}
 async function searchYouTube(){
  const key = $('youtube-key').value.trim() || getYoutubeKey();
  const query = $('youtube-query').value.trim();
@@ -1108,8 +1224,8 @@ async function searchYouTube(){
  try{
   const params = new URLSearchParams({
    part:'snippet',
-   type:'video',
-   maxResults:'12',
+   type:'playlist',
+   maxResults:'25',
    q:query,
    key
   });
@@ -1127,8 +1243,8 @@ async function searchYouTube(){
    }
    throw new Error((data.error && data.error.message) || 'Erreur de recherche YouTube.');
   }
-  renderYoutubeResults(data.items || []);
-  status.textContent = (data.items || []).length + ' résultat(s) trouvé(s).';
+  renderYoutubePlaylistResults(data.items || []);
+  status.textContent = (data.items || []).length + ' playlist(s) trouvée(s).';
  }catch(error){
   status.textContent = error.message || 'Impossible de contacter YouTube.';
  }
@@ -1136,6 +1252,38 @@ async function searchYouTube(){
 $('youtube-search').onclick = searchYouTube;
 $('youtube-query').onkeydown = event => {
  if(event.key === 'Enter') searchYouTube();
+};
+$('youtube-load-link').onclick=()=>{
+ const id=parseYoutubePlaylistId($('youtube-playlist-url').value);
+ if(!id){$('youtube-status').textContent='Lien invalide : collez une URL YouTube contenant un identifiant de playlist (list=…).';return}
+ const item=addYoutubePlaylist({id,title:'Playlist YouTube'});
+ if(!item)return;
+ $('youtube-status').textContent='Playlist enregistrée. Vous pouvez l’écouter et l’ajouter aux favoris.';
+ $('youtube-results').replaceChildren();
+ const row=document.createElement('article');row.className='result';
+ const title=document.createElement('strong');title.textContent=item.title;
+ const actions=document.createElement('div');actions.className='actions';
+ actions.append(makeButton('▶ Écouter',()=>playYouTubePlaylist(item)));
+ actions.append(makeButton(youtubePlaylistFavorites.has(id)?'Retirer des favoris':'Ajouter aux favoris',()=>toggleYoutubePlaylistFavorite(item)));
+ row.append(title,actions);$('youtube-results').append(row);
+ render();
+};
+const savedYoutubeKey=getYoutubeKey();
+youtubeKeyInput.value=savedYoutubeKey;
+if(savedYoutubeKey)lockYoutubeKey();
+youtubeSaveButton.onclick=()=>{
+ const key=youtubeKeyInput.value.trim();
+ if(!key){$('youtube-status').textContent='Collez votre clé API avant de l’enregistrer.';return}
+ try{localStorage.setItem(youtubeStoreKey,key);lockYoutubeKey();$('youtube-status').textContent='Clé API enregistrée.'}
+ catch(error){$('youtube-status').textContent='Impossible d’enregistrer la clé dans ce navigateur.'}
+};
+youtubeEditButton.onclick=()=>{
+ const password=prompt('Pour modifier la clé API, saisissez le mot de passe autorisé dans votre configuration.');
+ if(password===null)return;
+ fetch('/api/youtube-edit-auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password})})
+  .then(response=>response.json().then(data=>({ok:response.ok,data})))
+  .then(result=>{if(result.ok&&result.data.authorized===true)unlockYoutubeKey();else $('youtube-status').textContent=result.data.error||'Mot de passe refusé.'})
+  .catch(()=>$('youtube-status').textContent='Vérification impossible.');
 };
 
 /* JAMENDO : écoute MP3 et contrôle strict du droit de téléchargement */
