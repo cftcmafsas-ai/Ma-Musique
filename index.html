@@ -1090,7 +1090,14 @@ function toggleYoutubePlaylistFavorite(item){
 }
 function renderYoutubePlaylistFavorites(){
  const box=$('favorites-list');
- youtubePlaylists.filter(item=>youtubePlaylistFavorites.has(item.id)).forEach(item=>{
+ const saved=youtubePlaylists.filter(item=>youtubePlaylistFavorites.has(item.id));
+ if(!saved.length)return;
+ const empty=box.querySelector('.empty');
+ if(empty)empty.remove();
+ const heading=document.createElement('h2');
+ heading.textContent='Playlists YouTube favorites';
+ box.append(heading);
+ saved.forEach(item=>{
   const row=document.createElement('article');
   row.className='result';
   const title=document.createElement('strong');
