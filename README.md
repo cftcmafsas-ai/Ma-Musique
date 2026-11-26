@@ -1,2 +1,3 @@
-# mon-espace-musique
-Maquette de Mon Espace Musique — site HTML destiné à Netlify.
+Mon Espace Musique
+Site HTML de musique : bibliothèque, playlists, radio, lecteur YouTube.
+Déploiement direct depuis GitHub vers Cloudflare Workers (pages statiques à la racine du dépôt).
