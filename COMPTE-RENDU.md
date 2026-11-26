@@ -83,3 +83,15 @@ Continuer exclusivement sur `modernisation-pwa-cloudflare`, sans toucher à `mai
 - Cache du service worker porté à mem-app-shell-v5 afin de renouveler le cache de l'application après publication.
 - Contrôles effectués : compilation syntaxique du JavaScript intégré sans erreur ; aucun identifiant HTML dupliqué ou manquant parmi les contrôles YouTube et lecteur ; présence confirmée de la recherche type=playlist, du lecteur intégré de playlist, de la sauvegarde IndexedDB et du rendu des favoris.
 - Limite de validation : aucun test réel de l'API YouTube ni du lecteur intégré dans un navigateur n'a été exécuté ici. Les playlists privées, supprimées ou dont la lecture intégrée est interdite peuvent rester indisponibles. Aucun déploiement Cloudflare n'a été effectué.
+
+
+## Audit et correction complémentaire — 26 novembre 2026
+- Relecture de `index.html` sur la branche `modernisation-pwa-cloudflare`.
+- Défaut constaté dans le collage d'un lien : l'application enregistrait uniquement l'identifiant avec le titre générique « Playlist YouTube », sans récupérer le vrai titre, la chaîne ni la miniature. Le collage ne contrôlait pas non plus si l'API pouvait retrouver la playlist.
+- Correction enregistrée dans `index.html` : lorsque la clé YouTube est configurée, le collage interroge désormais `playlists.list` pour récupérer le titre, la chaîne et la miniature, et signale les playlists introuvables ou inaccessibles. Sans clé API, le lien reste enregistrable et peut être tenté dans le lecteur, mais les métadonnées et l'accès ne peuvent pas être vérifiés à l'avance.
+- Correction du libellé français de la rubrique des favoris YouTube.
+- Contrôles effectués après cette modification : compilation syntaxique du JavaScript intégré réussie ; aucun identifiant HTML dupliqué détecté.
+- Éléments relus : sauvegarde/restauration IndexedDB des playlists et de leurs favoris ; stockage séparé des favoris de morceaux et des favoris de playlists ; rendu des playlists dans la rubrique Favoris ; écoute directe depuis cette rubrique ; dock Apparence/Lecteur fixé en bas à droite dans le HTML et le CSS ; cache du service worker toujours nommé `mem-app-shell-v5`, avec suppression des anciens caches à l'activation.
+- Limite importante : ces contrôles sont statiques. Aucun vrai navigateur n'a été exécuté et aucun appel réel à l'API YouTube ni lecture réelle de playlist n'a été testé. Le lecteur officiel devrait gérer le passage au titre suivant, mais ce comportement n'est pas confirmé ici. Le code actuel ne remonte pas encore de façon fiable les erreurs d'intégration de l'iframe (codes YouTube 101/150) dans un message de l'application.
+- Aucun déploiement Cloudflare n'a été effectué. L'application publiée et le cache réellement servi par le Worker ne sont donc pas vérifiés.
+- Étape 1 : non déclarée terminée. Il reste à mettre en place/valider la remontée des erreurs du lecteur intégré, puis à tester recherche, miniatures, lecture, enchaînement, favoris et persistance dans un vrai navigateur après publication autorisée.
