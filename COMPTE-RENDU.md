@@ -95,3 +95,11 @@ Continuer exclusivement sur `modernisation-pwa-cloudflare`, sans toucher à `mai
 - Limite importante : ces contrôles sont statiques. Aucun vrai navigateur n'a été exécuté et aucun appel réel à l'API YouTube ni lecture réelle de playlist n'a été testé. Le lecteur officiel devrait gérer le passage au titre suivant, mais ce comportement n'est pas confirmé ici. Le code actuel ne remonte pas encore de façon fiable les erreurs d'intégration de l'iframe (codes YouTube 101/150) dans un message de l'application.
 - Aucun déploiement Cloudflare n'a été effectué. L'application publiée et le cache réellement servi par le Worker ne sont donc pas vérifiés.
 - Étape 1 : non déclarée terminée. Il reste à mettre en place/valider la remontée des erreurs du lecteur intégré, puis à tester recherche, miniatures, lecture, enchaînement, favoris et persistance dans un vrai navigateur après publication autorisée.
+
+
+## Rectification du périmètre — 26 novembre 2026
+- Vérification des deux dépôts GitHub : `cftcmafsas-ai/mon-espace-musique` est décrit par ses métadonnées et son README comme le site HTML de musique, et son URL d'accueil est le Worker `mon-espace-musique.rodolphetorres.workers.dev`.
+- Le dépôt distinct `cftcmafsas-ai/mon-espace-musique-application` est explicitement décrit dans son README comme l'application indépendante, à ne pas confondre avec le site officiel.
+- Les modifications de cette branche `modernisation-pwa-cloudflare` ont donc été réalisées dans le dépôt du site, et non dans le dépôt « mon espace musique application ». Aucune modification n'a été faite dans le dépôt de l'application.
+- Aucune prévisualisation Cloudflare n'a été créée et aucun déploiement n'a été lancé. Ne pas connecter ni prévisualiser cette branche sur le Worker officiel.
+- Avant de poursuivre les travaux applicatifs, le périmètre doit être corrigé vers le dépôt `mon-espace-musique-application`. À la date de cette vérification, ce dépôt ne possède que la branche `main`; la branche `modernisation-pwa-cloudflare` n'y existe pas.
