@@ -798,7 +798,7 @@ async function saveMusicState(){
 function scheduleMusicSave(){
  if(!musicStateReady) return;
  clearTimeout(saveTimer);
- saveTimer = setTimeout(saveMusicState,500);
+ saveTimer = setTimeout(saveMusicState,300);
 }
 async function restoreMusicState(){
  let db;
@@ -1108,6 +1108,7 @@ function movePlaylist(id,direction){
  const target = index + direction;
  if(index < 0 || target < 0 || target >= playlist.length) return;
  [playlist[index],playlist[target]] = [playlist[target],playlist[index]];
+ scheduleMusicSave();
  render();
 }
 
@@ -1156,6 +1157,7 @@ function renderOffline(){
     track.offlineUrl=null;
     track.offlineBlob=null;
     offlineJamendo=offlineJamendo.filter(item => item.id !== track.id);
+    scheduleMusicSave();
     render();
     say('Titre retiré du stockage hors connexion.');
    }));
