@@ -282,6 +282,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .ambience-buttons{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
 .ambience-buttons button[aria-pressed=true]{background:linear-gradient(115deg,#d879b5,#9369f5);color:white}
 @media(max-width:650px){.mix-controls{grid-template-columns:1fr}.feature-panel{padding:16px}.feature-heading{gap:10px}}
+
+/* Organisation des playlists et fiches titres */
+.playlist-folder-tools,.playlist-folder{margin:20px 0;padding:18px;border:1px solid var(--accent);border-radius:18px;background:var(--panel)}
+.playlist-folder-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.playlist-folder-heading h2{margin:0}
+.playlist-track-row{align-items:center;gap:14px}
+.playlist-track-details{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.playlist-cover{width:112px;height:64px;object-fit:cover;border-radius:10px;flex:0 0 auto;box-shadow:0 3px 12px #0004}
+.playlist-artist{margin-top:4px;color:var(--muted)}
+.playlist-folder-list{display:grid;gap:8px;margin-top:12px}
+#playlist-name{min-width:0;flex:1}
+@media(max-width:600px){.playlist-cover{width:94px;height:58px}.playlist-track-row{align-items:flex-start;flex-wrap:wrap}.playlist-track-row .actions{width:100%}.playlist-folder-heading{align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -526,10 +538,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 </section>
 
 <section id="playlist" class="view" hidden>
- <h1>Ma playlist</h1>
- <p>Retrouvez ici les morceaux ajoutés depuis votre bibliothèque ou Découvrir.</p>
- <button id="play-list" class="primary">Écouter la playlist</button>
+ <h1>Mes playlists</h1>
+ <p>Retrouvez ici les titres ajoutés depuis Découvrir ou vos fichiers, puis classez-les dans des playlists personnalisées. La bibliothèque reste indépendante.</p>
+ <button id="play-list" class="primary">Écouter tous les titres</button>
  <div id="playlist-list"></div>
+ <section class="playlist-folder-tools">
+  <h2>Créer une playlist</h2>
+  <div class="actions"><input id="playlist-name" type="text" maxlength="50" placeholder="Nom de la playlist (ex. Détente)"><button id="create-playlist" class="primary">＋ Créer</button></div>
+  <div id="playlist-status" class="small" role="status" aria-live="polite"></div>
+ </section>
+ <div id="user-playlists"></div>
 </section>
 
 <section id="offline" class="view" hidden>
@@ -720,6 +738,7 @@ applyLanguage(languageSelect.value);
 let tracks = [];
 let favorites = new Set();
 let playlist = [];
+let userPlaylists = [];
 let offlineJamendo = [];
 let queue = [];
 let position = -1;
@@ -753,6 +772,7 @@ async function saveMusicState(){
   const savedTracks = tracks.map(track => ({
    id:track.id,name:track.name,artist:track.artist,url:track.file ? '' : track.url,
    remote:!!track.remote,youtubeId:track.youtubeId || null,jamendo:!!track.jamendo,
+   thumbnail:track.thumbnail || '',
    downloadAllowed:!!track.downloadAllowed,downloadUrl:track.downloadUrl || '',
    filename:track.filename || '',pageUrl:track.pageUrl || '',
    fileBlob:track.file || null,fileName:track.file ? track.file.name : '',
@@ -761,7 +781,7 @@ async function saveMusicState(){
   await new Promise((resolve,reject) => {
    const tx = db.transaction(DB_STORE,'readwrite');
    tx.objectStore(DB_STORE).put({
-    tracks:savedTracks,favorites:[...favorites],playlist,
+    tracks:savedTracks,favorites:[...favorites],playlist,userPlaylists,
     offlineJamendo:offlineJamendo.map(track => track.id)
    },'main');
    tx.oncomplete = resolve;
@@ -805,6 +825,9 @@ async function restoreMusicState(){
   });
   favorites = new Set(saved.favorites || []);
   playlist = (saved.playlist || []).filter(id => tracks.some(track => track.id === id));
+  userPlaylists = (saved.userPlaylists || []).map(folder => ({
+   id:folder.id,name:folder.name,trackIds:(folder.trackIds || []).filter(id => tracks.some(track => track.id === id))
+  }));
   offlineJamendo = (saved.offlineJamendo || []).map(id => tracks.find(track => track.id === id)).filter(Boolean);
  }catch(error){
   console.warn('Restauration de la bibliothèque impossible',error);
@@ -961,74 +984,114 @@ function playTrack(track){
 function list(targetId,items,kind){
  const box = $(targetId);
  box.replaceChildren();
-
  if(!items.length){
-  const empty = document.createElement('p');
-  empty.className = 'empty';
-  empty.textContent = 'Aucun morceau à afficher pour le moment.';
-  box.append(empty);
-  return;
+  const empty=document.createElement('p');empty.className='empty';
+  empty.textContent='Aucun morceau à afficher pour le moment.';box.append(empty);return;
  }
-
- items.forEach((track,index) => {
-  const row = document.createElement('div');
-  const name = document.createElement('div');
-  const actions = document.createElement('div');
-  row.className = 'row';
-  name.className = 'track-name';
-  name.textContent = track.name + (track.id === currentId ? ' · Sélection' : '');
-  actions.className = 'actions';
-
-  actions.append(makeButton('▶ Écouter',() => {
-   queue = items.map(item => item.id);
-   playQueueIndex(index);
-  }));
-
-  if(track.file){
-   actions.append(makeButton('Partager le fichier',() => shareTrack(track)));
-  }else if(track.remote && track.url){
-   actions.append(makeButton('Partager le lien',() => shareTrack(track)));
-  }
-
-  const favorite = makeButton(
-   favorites.has(track.id) ? 'Retirer des favoris' : 'Favori',
-   () => {
-    if(favorites.has(track.id)) favorites.delete(track.id);
-    else favorites.add(track.id);
-    render();
+ items.forEach((track,index)=>{
+  const row=document.createElement('div');row.className='row'+(track.youtubeId?' playlist-track-row':'');
+  const details=document.createElement('div');details.className='playlist-track-details';
+  if(track.thumbnail){const cover=document.createElement('img');cover.className='playlist-cover';cover.src=track.thumbnail;cover.alt='Illustration de '+track.name;cover.loading='lazy';details.append(cover);}
+  const textBlock=document.createElement('div');
+  const name=document.createElement('div');name.className='track-name';name.textContent=track.name+(track.id===currentId?' · Sélection':'');
+  textBlock.append(name);
+  if(track.artist || track.youtubeId){const artist=document.createElement('div');artist.className='small playlist-artist';artist.textContent=track.artist||'Artiste non renseigné';textBlock.append(artist);}
+  details.append(textBlock);
+  const actions=document.createElement('div');actions.className='actions';
+  actions.append(makeButton('▶ Écouter',()=>{queue=items.map(item=>item.id);playQueueIndex(index);}));
+  if(track.file) actions.append(makeButton('Partager le fichier',()=>shareTrack(track)));
+  else if(track.remote && track.url) actions.append(makeButton('Partager le lien',()=>shareTrack(track)));
+  const favorite=makeButton(favorites.has(track.id)?'Retirer des favoris':'Favori',()=>{
+   if(favorites.has(track.id))favorites.delete(track.id);else favorites.add(track.id);
+   scheduleMusicSave();render();
+  });
+  favorite.setAttribute('aria-pressed',String(favorites.has(track.id)));actions.append(favorite);
+  if(kind==='playlist'){
+   const up=makeButton('Monter',()=>movePlaylist(track.id,-1));
+   const down=makeButton('Descendre',()=>movePlaylist(track.id,1));
+   up.disabled=index===0;down.disabled=index===items.length-1;actions.append(up,down);
+   if(userPlaylists.length){
+    const select=document.createElement('select');select.setAttribute('aria-label','Choisir une playlist');
+    const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Ajouter à…';select.append(placeholder);
+    userPlaylists.forEach(folder=>{const option=document.createElement('option');option.value=folder.id;option.textContent=folder.name;select.append(option);});
+    actions.append(select,makeButton('Classer',()=>{
+     const folder=userPlaylists.find(item=>item.id===select.value);
+     if(!folder){$('playlist-status').textContent='Choisissez une playlist.';return;}
+     if(!folder.trackIds.includes(track.id))folder.trackIds.push(track.id);
+     scheduleMusicSave();render();$('playlist-status').textContent='Titre ajouté à « '+folder.name+' ».';
+    }));
    }
-  );
-  favorite.setAttribute('aria-pressed',String(favorites.has(track.id)));
-  actions.append(favorite);
-
-  if(kind === 'playlist'){
-   const up = makeButton('Monter',() => movePlaylist(track.id,-1));
-   const down = makeButton('Descendre',() => movePlaylist(track.id,1));
-   up.disabled = index === 0;
-   down.disabled = index === items.length - 1;
-   actions.append(up,down,makeButton('Retirer',() => {
-    playlist = playlist.filter(id => id !== track.id);
-    render();
+   actions.append(makeButton('Retirer',()=>{
+    playlist=playlist.filter(id=>id!==track.id);
+    userPlaylists.forEach(folder=>folder.trackIds=folder.trackIds.filter(id=>id!==track.id));
+    scheduleMusicSave();render();
+   }));
+  }else if(kind==='collection'){
+   actions.append(makeButton('Retirer du dossier',()=>{
+    const folder=userPlaylists.find(item=>item.id===targetFolderId);
+    if(folder)folder.trackIds=folder.trackIds.filter(id=>id!==track.id);
+    scheduleMusicSave();render();
    }));
   }else{
-   const add = makeButton(
-    playlist.includes(track.id) ? 'Dans la playlist' : 'Ajouter à la playlist',
-    () => addToPlaylist(track)
-   );
-   add.disabled = playlist.includes(track.id);
-   actions.append(add);
+   const add=makeButton(playlist.includes(track.id)?'Dans la playlist':'Ajouter à la playlist',()=>addToPlaylist(track));
+   add.disabled=playlist.includes(track.id);actions.append(add);
   }
-
-  if(track.downloadAllowed === true && track.downloadUrl){
-   const cacheButton = makeButton(track.offlineUrl ? 'Disponible hors connexion' : 'Conserver hors connexion',() => cacheJamendoTrack(track));
-   cacheButton.disabled = !!track.offlineUrl;
-   actions.append(cacheButton,makeButton('⬇ Télécharger le fichier',() => downloadTrack(track)));
+  if(track.downloadAllowed===true && track.downloadUrl){
+   const cache=makeButton(track.offlineUrl?'Disponible hors connexion':'Conserver hors connexion',()=>cacheJamendoTrack(track));
+   cache.disabled=!!track.offlineUrl;actions.append(cache,makeButton('⬇ Télécharger le fichier',()=>downloadTrack(track)));
   }
-
-  row.append(name,actions);
-  box.append(row);
+  row.append(details,actions);box.append(row);
  });
 }
+let targetFolderId=null;
+function renderUserPlaylists(){
+ const box=$('user-playlists');box.replaceChildren();
+ if(!userPlaylists.length){const empty=document.createElement('p');empty.className='small';empty.textContent='Aucune playlist personnalisée. Créez-en une pour classer vos chansons.';box.append(empty);return;}
+ userPlaylists.forEach(folder=>{
+  const section=document.createElement('section');section.className='playlist-folder';
+  const heading=document.createElement('div');heading.className='playlist-folder-heading';
+  const title=document.createElement('h2');title.textContent=folder.name;
+  const actions=document.createElement('div');actions.className='actions';
+  actions.append(makeButton('▶ Écouter',()=>{queue=folder.trackIds.slice();position=0;playQueueIndex(0);}));
+  actions.append(makeButton('Renommer',()=>{
+   const value=prompt('Nouveau nom de la playlist :',folder.name);
+   if(value&&value.trim()){folder.name=value.trim().slice(0,50);scheduleMusicSave();render();}
+  }));
+  actions.append(makeButton('Supprimer',()=>{
+   if(confirm('Supprimer la playlist « '+folder.name+' » ? Les titres resteront dans Tous les titres.')){
+    userPlaylists=userPlaylists.filter(item=>item.id!==folder.id);scheduleMusicSave();render();
+   }
+  }));
+  heading.append(title,actions);section.append(heading);
+  const items=folder.trackIds.map(getTrack).filter(Boolean);
+  if(!items.length){const empty=document.createElement('p');empty.className='small';empty.textContent='Cette playlist est vide.';section.append(empty);}
+  else{
+   const listBox=document.createElement('div');listBox.className='playlist-folder-list';section.append(listBox);
+   targetFolderId=folder.id;
+   items.forEach((track,index)=>{
+    const row=document.createElement('div');row.className='row playlist-track-row';
+    const details=document.createElement('div');details.className='playlist-track-details';
+    if(track.thumbnail){const img=document.createElement('img');img.className='playlist-cover';img.src=track.thumbnail;img.alt='Illustration de '+track.name;img.loading='lazy';details.append(img);}
+    const info=document.createElement('div');const name=document.createElement('div');name.className='track-name';name.textContent=track.name;
+    const artist=document.createElement('div');artist.className='small playlist-artist';artist.textContent=track.artist||'Artiste non renseigné';
+    info.append(name,artist);details.append(info);
+    const buttons=document.createElement('div');buttons.className='actions';
+    buttons.append(makeButton('▶ Écouter',()=>{queue=items.map(item=>item.id);playQueueIndex(index);}));
+    buttons.append(makeButton('Retirer',()=>{folder.trackIds=folder.trackIds.filter(id=>id!==track.id);scheduleMusicSave();render();}));
+    row.append(details,buttons);listBox.append(row);
+   });
+  }
+  box.append(section);
+ });
+}
+$('create-playlist').onclick=()=>{
+ const input=$('playlist-name'),name=input.value.trim();
+ if(!name){$('playlist-status').textContent='Donnez un nom à votre playlist.';return;}
+ if(userPlaylists.some(folder=>folder.name.toLocaleLowerCase('fr')===name.toLocaleLowerCase('fr'))){$('playlist-status').textContent='Ce nom existe déjà.';return;}
+ userPlaylists.push({id:newId('playlist'),name:name.slice(0,50),trackIds:[]});
+ input.value='';scheduleMusicSave();render();$('playlist-status').textContent='Playlist « '+name+' » créée.';
+};
+$('playlist-name').addEventListener('keydown',event=>{if(event.key==='Enter')$('create-playlist').click();});
 
 function movePlaylist(id,direction){
  const index = playlist.indexOf(id);
@@ -1102,6 +1165,7 @@ function render(){
  list('library-list',local,'library');
  list('favorites-list',tracks.filter(track => favorites.has(track.id)),'favorites');
  list('playlist-list',playlist.map(getTrack).filter(Boolean),'playlist');
+ renderUserPlaylists();
  $('count').textContent = local.length + ' morceau(x) dans la bibliothèque affichée.';
  $('play-list').disabled = !playlist.length;
  $('prev').disabled = $('next').disabled = !queue.length;
@@ -1495,9 +1559,15 @@ function renderYoutubeResults(items){
   const track = addTrack({
    id:'youtube-' + id,
    name:title,
+   artist:snippet.channelTitle || 'Artiste non renseigné',
+   thumbnail:(snippet.thumbnails && (snippet.thumbnails.medium || snippet.thumbnails.default) || {}).url || '',
+   pageUrl:'https://www.youtube.com/watch?v='+encodeURIComponent(id),
    youtubeId:id,
    remote:true
   });
+  track.artist=snippet.channelTitle || track.artist || 'Artiste non renseigné';
+  track.thumbnail=(snippet.thumbnails && (snippet.thumbnails.medium || snippet.thumbnails.default) || {}).url || track.thumbnail || '';
+  track.pageUrl='https://www.youtube.com/watch?v='+encodeURIComponent(id);
   const row = document.createElement('article');
   row.className = 'result';
   const image = document.createElement('img');
