@@ -137,10 +137,11 @@ dialog::backdrop{background:#0006}
 .result img{width:140px;aspect-ratio:16/9;object-fit:cover;border-radius:10px}
 .result-info{flex:1;min-width:0}
 .result-info strong{display:block;overflow-wrap:anywhere}
-.player-frame{
- width:100%;aspect-ratio:16/9;border:0;border-radius:14px;
- background:#111;margin-top:14px
-}
+.player-frame{display:block;width:100%;aspect-ratio:16/9;border:1px solid #ec8abd;border-radius:16px;background:#080812;margin:10px 0 8px;box-shadow:0 0 22px #ec8abd44}
+#player-dialog .youtube-player-container{margin:0 0 18px;padding:14px;border:1px solid #ec8abd;border-radius:18px;background:linear-gradient(145deg,#17152f,#10213c);box-shadow:0 0 18px #ec8abd22}
+#player-dialog .youtube-player-container h3{margin:0;color:#fff;text-align:center;font-size:16px}
+#player-dialog .youtube-player-container .small{margin:6px 0 0;text-align:center;color:#f4b9db}
+#player-dialog .player-shell.youtube-active .player-art,#player-dialog .player-shell.youtube-active .player-progress,#player-dialog .player-shell.youtube-active .player-main-controls{display:none}
 .source-block{padding:20px 0;border-bottom:1px solid var(--line)}
 .mood-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .notice{margin:16px 0}
@@ -383,9 +384,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <button id="player-close">✕ Fermer</button>
  </div>
  <div class="player-shell">
-  <div class="player-art">
+  <div id="youtube-player-container" class="youtube-player-container" hidden>
+   <h3 id="youtube-playing-title">Lecture vidéo YouTube</h3>
+   <iframe id="youtube-frame" class="player-frame" title="Vidéo YouTube dans le lecteur"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+   <p class="small">La vidéo est lue directement ici, dans Mon Espace Musique.</p>
+  </div>
+  <div class="player-art" id="player-art">
    <div class="player-art-ring"></div><div class="player-art-disc">♫</div>
    <div class="player-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
   </div>
   <div class="player-track-info">
    <strong id="now">Aucun morceau sélectionné</strong>
@@ -421,13 +430,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <div id="lyrics-content" aria-live="polite"><p class="lyrics-placeholder" data-i18n="lyricsPlaceholder">Lancez un morceau puis appuyez sur « Afficher les paroles ».</p></div>
   <p class="lyrics-credit" data-i18n="lyricsCredit">Paroles recherchées automatiquement dans le catalogue LRCLIB. Leur disponibilité dépend des titres.</p>
  </section>
- <div id="youtube-player-container" hidden>
-  <h3 id="youtube-playing-title">Lecture YouTube</h3>
-  <iframe id="youtube-frame" class="player-frame" title="Lecteur vidéo YouTube"
-   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-   referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-  <p class="small">Lecture intégrée officielle YouTube. Si une vidéo interdit l'intégration, choisissez un autre résultat.</p>
- </div>
  <p class="small">Fermer le lecteur ne coupe pas la musique.</p>
 </dialog>
 
@@ -934,6 +936,9 @@ function playTrack(track){
   return;
  }
  currentId = track.id;
+ $('youtube-player-container').hidden = true;
+ $('youtube-frame').src = 'about:blank';
+ $('player-dialog .player-shell').classList.remove('youtube-active');
  resetLyrics();
  loadLyrics();
  $('now').textContent = track.name;
@@ -1430,16 +1435,21 @@ youtubePasswordInput.onkeydown = event => {
 };
 
 function playYouTube(track){
- currentId=track.id;resetLyrics();loadLyrics();
+ if(!track || !track.youtubeId) return;
+ currentId=track.id;
  audio.pause();
+ audio.removeAttribute('src');
+ audio.load();
+ resetLyrics();
+ loadLyrics();
+ $('player-dialog .player-shell').classList.add('youtube-active');
  $('youtube-player-container').hidden = false;
  $('youtube-playing-title').textContent = track.name;
+ $('now').textContent = 'YouTube : ' + track.name;
  const frame = $('youtube-frame');
  frame.src = 'https://www.youtube-nocookie.com/embed/' +
-  encodeURIComponent(track.youtubeId) + '?autoplay=1&rel=0';
- $('now').textContent = 'YouTube : ' + track.name;
+  encodeURIComponent(track.youtubeId) + '?autoplay=1&playsinline=1&rel=0';
  openPlayer();
- $('youtube-player-container').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
 function renderYoutubeResults(items){
@@ -1474,7 +1484,7 @@ function renderYoutubeResults(items){
   channel.textContent = snippet.channelTitle || 'Chaîne YouTube';
   const actions = document.createElement('div');
   actions.className = 'actions';
-  actions.append(makeButton('▶ Écouter',() => playYouTube(track)));
+  actions.append(makeButton('▶ Lire dans le lecteur',() => playYouTube(track)));
   const add = makeButton(
    playlist.includes(track.id) ? 'Dans la playlist' : 'Ajouter à ma playlist',
    () => addToPlaylist(track)
