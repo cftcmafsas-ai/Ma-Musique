@@ -74,6 +74,12 @@ h2{line-height:1.25}
 .petal-four{--drift:58px;--turn:-32deg;animation-delay:1.95s}
 .petal-five{--drift:-68px;--turn:48deg;animation-delay:2.6s}
 .petal-six{--drift:12px;--turn:-18deg;animation-delay:3.25s}
+.petal-seven{--drift:-88px;--turn:34deg;animation-delay:.35s}
+.petal-eight{--drift:78px;--turn:-48deg;animation-delay:1s}
+.petal-nine{--drift:-12px;--turn:56deg;animation-delay:1.65s}
+.petal-ten{--drift:96px;--turn:-24deg;animation-delay:2.3s}
+.petal-eleven{--drift:-102px;--turn:18deg;animation-delay:2.95s}
+.petal-twelve{--drift:28px;--turn:-58deg;animation-delay:3.6s}
 @keyframes petal-rise{
  0%{opacity:0;transform:translate(0,0) rotate(0) scale(.55)}
  14%{opacity:.95}
@@ -137,11 +143,11 @@ dialog::backdrop{background:#0006}
 body{background:radial-gradient(ellipse at 12% 0%,#252052 0,transparent 36%),radial-gradient(ellipse at 88% 18%,#102d50 0,transparent 32%),var(--bg);color:var(--text)}
 main{max-width:1180px;padding-top:30px}
 .entete{position:relative;display:flex;flex-direction:column;align-items:center;min-height:320px;padding:24px 18px 18px;border:2px solid #b99cff;border-radius:28px;background-color:#171735;background-image:linear-gradient(125deg,rgba(10,12,30,.12),rgba(17,28,56,.16)),url("https://raw.githubusercontent.com/cftcmafsas-ai/Guerisseur-dame/main/Ne%CC%81nuphar%2C%20gue%CC%81risseur%20de%20l%E2%80%99a%CC%82me.PNG");background-size:cover;background-position:center center;background-repeat:no-repeat;box-shadow:0 18px 55px #05061588,inset 0 0 0 1px #ec8abd,0 0 14px #9b72ff66;overflow:hidden}
-.entete .header-title,.entete .header-tagline{position:relative;z-index:2;text-shadow:0 2px 10px #08091dcc}
-.entete .header-title{order:1;margin-top:0!important}
-.entete .header-tagline{order:2}
-.entete .brand-mark{order:3;margin-top:auto;padding-top:115px;position:relative;z-index:2}
-.entete .logo-r{height:68px;width:68px;margin:0 auto 0}
+.entete .brand-line{order:1;position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:14px;width:100%;max-width:100%;margin-top:54px}
+.entete .header-title{margin:0!important;color:#fff;letter-spacing:.035em;text-shadow:0 2px 12px #08091dcc;font-size:clamp(22px,4.2vw,38px);line-height:1.12}
+.entete .header-tagline{order:2;position:relative;z-index:2;text-shadow:0 2px 10px #08091dcc}
+.entete .logo-r{height:66px;width:66px;flex:0 0 66px;margin:0;border:2px solid #a98bff;border-radius:50%;object-fit:contain;object-position:center;background:#080812;padding:2px;box-shadow:0 0 0 3px #ec8abd55,0 0 28px #9874ff99,0 0 42px #ec8abd44}
+.entete:after{z-index:0}
 .entete:after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:#ec8abd24;filter:blur(8px);right:-100px;top:-150px;pointer-events:none}
 .logo-r{display:block;height:82px;width:82px;margin:0 auto 8px;border:3px solid #a98bff;border-radius:50%;object-fit:contain;object-position:center;background:#080812;padding:2px;box-shadow:0 0 0 3px #ec8abd55,0 0 28px #9874ff99,0 0 42px #ec8abd44}
 .entete h2{color:#fff;letter-spacing:.04em}.entete .small{color:#c8c8ed}
@@ -178,44 +184,18 @@ h2{color:#f2efff}.card,.empty,.source-block{background:linear-gradient(145deg,#1
 input,select{background:#171a38;color:#fff;border-color:#454875}input::placeholder{color:#9da3c8}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a98bff;outline-offset:3px}
 @media(max-width:750px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}nav{position:relative;top:auto;overflow-x:auto;flex-wrap:nowrap}nav button,.link{flex:0 0 auto}}
-@media(max-width:440px){main{padding:14px 12px 110px}.grid{grid-template-columns:1fr 1fr}.hero{padding:26px 14px;min-height:300px}.hero-visual{width:104px;height:88px}.entete{min-height:290px;padding:20px 12px 14px;background-position:center center}.entete .brand-mark{padding-top:96px}.entete .logo-r{width:62px;height:62px}#dock{width:calc(100% - 24px);justify-content:center}#dock button{flex:1;min-width:0;font-size:12px;padding:8px 6px}}
+@media(max-width:440px){main{padding:14px 12px 110px}.grid{grid-template-columns:1fr 1fr}.hero{padding:26px 14px;min-height:300px}.hero-visual{width:104px;height:88px}.entete{min-height:290px;padding:16px 12px 14px;background-position:center center}.entete .brand-line{margin-top:44px;gap:9px}.entete .header-title{font-size:clamp(19px,5.4vw,27px)}.entete .logo-r{width:54px;height:54px;flex-basis:54px}#dock{width:calc(100% - 24px);justify-content:center}#dock button{flex:1;min-width:0;font-size:12px;padding:8px 6px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
 
-#player-dialog{width:min(560px,calc(100% - 24px));padding:0;border:1px solid #76578d;border-radius:28px;background:linear-gradient(145deg,#17152f,#0c1830 72%,#15132b);color:#f8f4ff;box-shadow:0 28px 90px #000b,0 0 42px #d879b522;overflow:hidden}
-#player-dialog::backdrop{background:#050611c9;backdrop-filter:blur(9px)}
-#player-dialog>.actions:first-child{padding:18px 20px;border-bottom:1px solid #ffffff16;background:#ffffff06;align-items:center;justify-content:space-between}
-#player-dialog #player-title{font-size:18px;letter-spacing:.03em}
-#player-dialog #player-close{min-height:42px;border-radius:14px;background:#ffffff0d;border-color:#ffffff20;color:#e8ddff}
-.player-shell{padding:22px;display:grid;gap:18px}
-.player-art{height:170px;position:relative;display:grid;place-items:center;overflow:hidden;border:1px solid #ffffff1b;border-radius:22px;background:radial-gradient(circle at 50% 45%,#543477 0,#29204b 35%,#121d3d 72%,#101529);box-shadow:inset 0 0 36px #d879b51c}
-.player-art:before,.player-art:after{content:"";position:absolute;border-radius:50%;filter:blur(3px)}
-.player-art:before{width:190px;height:190px;border:1px solid #e98dc955;box-shadow:0 0 30px #d879b533}
-.player-art:after{width:230px;height:230px;border:1px solid #8e7bff44}
-.player-art-ring{position:absolute;width:136px;height:136px;border:1px dashed #dba6ef77;border-radius:50%;animation:player-orbit 18s linear infinite}
-.player-art-disc{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;z-index:1;background:radial-gradient(circle,#f6c6e8 0 5%,#8d5ca7 7% 22%,#251c3c 24% 48%,#bd79c3 50%,#342345 54% 100%);box-shadow:0 0 28px #dc8cc855,inset 0 0 14px #0009;animation:player-spin 12s linear infinite}
-.player-art-disc span{width:29px;height:29px;border-radius:50%;display:grid;place-items:center;background:#17152d;color:#ffd9f1;font-size:19px;border:1px solid #f3b5dd}
-.player-eq{position:absolute;bottom:15px;display:flex;gap:4px;align-items:center;height:20px;z-index:2}
-.player-eq i{width:3px;height:7px;border-radius:9px;background:linear-gradient(#f2a6d4,#8b8bff);animation:player-eq 1s ease-in-out infinite alternate}
-.player-eq i:nth-child(2){animation-delay:.2s}.player-eq i:nth-child(3){animation-delay:.4s}.player-eq i:nth-child(4){animation-delay:.1s}.player-eq i:nth-child(5){animation-delay:.3s}
-.player-track{display:grid;gap:5px;text-align:center;min-width:0}
-.player-kicker{font-size:10px;font-weight:800;letter-spacing:.2em;color:#efa4d2}
-#player-dialog #now{font-size:19px;line-height:1.35;color:#fff;overflow-wrap:anywhere}
-.player-subtitle{font-size:12px;color:#b9b6d6}
-#player-dialog audio{width:100%;height:40px;accent-color:#dc83bd;filter:drop-shadow(0 3px 12px #0005)}
-.player-transport{display:flex;justify-content:center;align-items:center;gap:clamp(8px,3vw,18px)}
-#player-dialog .player-transport button{display:grid;place-items:center;border-radius:50%;padding:0;min-width:44px;min-height:44px;color:#eee8ff;background:#ffffff0c;border:1px solid #ffffff1c}
-#player-dialog .player-transport .player-main-play{width:62px;height:62px;min-width:62px;min-height:62px;font-size:22px;color:white;background:linear-gradient(140deg,#e58ac1,#9769f2 62%,#5799ff);border:0;box-shadow:0 8px 26px #bb71d955,0 0 0 6px #ffffff0a}
-#player-dialog .player-transport .player-skip{font-size:20px}
-#player-dialog .player-transport .player-utility{font-size:19px;color:#e7a5d1}
-#player-dialog .player-transport button[aria-pressed=true]{background:#d879b533;border-color:#eaa0d1;color:#ffd9ef}
-.player-timer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #ffffff17;border-radius:15px;background:#ffffff08;color:#d9d4f1;font-size:13px}
-#player-dialog #timer{min-height:42px;max-width:180px;background:#17152f;color:#fff;border:1px solid #765c91;border-radius:12px;padding:8px 12px}
-.player-footnote{margin:0;text-align:center;color:#aaa5c9;font-size:11px}
-@keyframes player-spin{to{transform:rotate(360deg)}}@keyframes player-orbit{to{transform:rotate(360deg)}}@keyframes player-eq{from{height:5px}to{height:19px}}
-#player-dialog.is-playing .player-art-disc{animation-duration:5s}
-#player-dialog:not(.is-playing) .player-art-disc,#player-dialog:not(.is-playing) .player-art-ring,#player-dialog:not(.is-playing) .player-eq i{animation-play-state:paused}
-@media(max-width:440px){#player-dialog{border-radius:23px}.player-shell{padding:16px;gap:15px}.player-art{height:145px}.player-transport{gap:8px}#player-dialog .player-transport .player-main-play{width:58px;height:58px;min-width:58px;min-height:58px}}
+#player-dialog{width:min(760px,calc(100% - 24px));padding:20px;border:1px solid #76578d;border-radius:24px;background:linear-gradient(145deg,#17152f,#0c1830);color:#f8f4ff;box-shadow:0 24px 70px #0009}
+#player-dialog::backdrop{background:#050611c9;backdrop-filter:blur(8px)}
+#player-dialog>.actions{align-items:center;justify-content:flex-start;gap:10px;margin:10px 0}
+#player-dialog #now{display:block;margin:12px 0;font-size:18px;line-height:1.4}
+#player-dialog audio{width:100%;height:44px;accent-color:#dc83bd}
+#player-dialog button,#player-dialog select{background:#202448;color:#f4f1ff;border-color:#4b4d7e}
+#player-dialog .small{color:#c0c2df}
+
 @media(prefers-reduced-motion:reduce){.player-art-disc,.player-art-ring,.player-eq i{animation:none!important}}
 
 </style>
@@ -230,12 +210,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
    <span class="rising-petal petal-four"></span>
    <span class="rising-petal petal-five"></span>
    <span class="rising-petal petal-six"></span>
+   <span class="rising-petal petal-seven"></span>
+   <span class="rising-petal petal-eight"></span>
+   <span class="rising-petal petal-nine"></span>
+   <span class="rising-petal petal-ten"></span>
+   <span class="rising-petal petal-eleven"></span>
+   <span class="rising-petal petal-twelve"></span>
   </div>
-  <h2 class="header-title" style="margin:6px 0 2px" data-i18n="brand">Mon Espace Musique</h2>
- <p class="small header-tagline" style="margin:0" data-i18n="tagline">Votre bibliothèque. Votre rythme.</p>
- <div class="brand-mark">
+ <div class="brand-line">
+  <h2 class="header-title" data-i18n="brand">Mon Espace Musique</h2>
   <img class="logo-r" src="Logos%20Rodolphe%20Torres%20Tirado.jpeg" alt="Logo R de Rodolphe">
  </div>
+ <p class="small header-tagline" style="margin:8px 0 0" data-i18n="tagline">Votre bibliothèque. Votre rythme.</p>
 </header>
 
 <div class="tools" style="margin:14px auto 0;max-width:520px">
@@ -312,30 +298,33 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <h2 id="player-title" style="margin:0">Lecteur</h2>
   <button id="player-close">✕ Fermer</button>
  </div>
- <section class="player-shell">
-  <div class="player-art" aria-hidden="true"><div class="player-art-ring"></div>
-   <div class="player-art-disc"><span>♫</span></div>
-   <div class="player-eq"><i></i><i></i><i></i><i></i><i></i></div>
-  </div>
-  <div class="player-track"><span class="player-kicker">EN COURS DE LECTURE</span>
-   <strong id="now">Aucun morceau sélectionné</strong><span class="player-subtitle">Votre musique, votre univers</span>
-  </div>
-  <audio id="audio" controls preload="metadata" aria-label="Lecture audio"></audio>
-  <div class="player-transport">
-   <button id="shuffle" class="player-utility" aria-pressed="false" aria-label="Lecture aléatoire" title="Lecture aléatoire">⤨</button>
-   <button id="prev" class="player-skip" disabled aria-label="Morceau précédent">⏮</button>
-   <button id="player-play" class="player-main-play" aria-label="Lecture ou pause">▶</button>
-   <button id="next" class="player-skip" disabled aria-label="Morceau suivant">⏭</button>
-   <button id="repeat" class="player-utility" aria-pressed="false" aria-label="Répéter" title="Répéter">↻</button>
-  </div>
-  <div class="player-timer"><label for="timer">Minuteur d'arrêt</label>
-   <select id="timer">
-   <option value="0">Désactivé</option><option value="15">15 minutes</option>
-   <option value="30">30 minutes</option><option value="60">60 minutes</option>
-   </select>
-  </div>
-  <p class="player-footnote">Fermer le lecteur ne coupe pas la musique.</p>
- </section>
+ <strong id="now">Aucun morceau sélectionné</strong>
+ <audio id="audio" controls preload="metadata"
+  style="width:100%;height:44px;margin:12px 0"
+  aria-label="Lecture audio"></audio>
+ <div class="actions">
+  <button id="prev" disabled>⏮ Précédent</button>
+  <button id="next" disabled>Suivant ⏭</button>
+ </div>
+ <div class="actions">
+  <button id="shuffle" aria-pressed="false">Aléatoire : non</button>
+  <button id="repeat" aria-pressed="false">Répéter : non</button>
+  <label for="timer">Arrêt dans</label>
+  <select id="timer">
+   <option value="0">Désactivé</option>
+   <option value="15">15 minutes</option>
+   <option value="30">30 minutes</option>
+   <option value="60">60 minutes</option>
+  </select>
+ </div>
+ <div id="youtube-player-container" hidden>
+  <h3 id="youtube-playing-title">Lecture YouTube</h3>
+  <iframe id="youtube-frame" class="player-frame" title="Lecteur vidéo YouTube"
+   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+   referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+  <p class="small">Lecture intégrée officielle YouTube. Si une vidéo interdit l'intégration, choisissez un autre résultat.</p>
+ </div>
+ <p class="small">Fermer le lecteur ne coupe pas la musique.</p>
 </dialog>
 
 <section id="home" class="view">
@@ -582,19 +571,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 const $ = id => document.getElementById(id);
 const audio = $('audio');
  const playerDialog=$('player-dialog');
- const playerPlay=$('player-play');
- function syncPlayerState(){
-  const playing=!audio.paused && !audio.ended;
-  playerDialog.classList.toggle('is-playing',playing);
-  playerPlay.textContent=playing?'Ⅱ':'▶';
-  playerPlay.setAttribute('aria-label',playing?'Mettre en pause':'Reprendre la lecture');
- }
- playerPlay.onclick=()=>{if(audio.paused) audio.play().catch(()=>{});else audio.pause();};
- audio.addEventListener('play',syncPlayerState);
- audio.addEventListener('pause',syncPlayerState);
- audio.addEventListener('ended',syncPlayerState);
- audio.addEventListener('loadedmetadata',syncPlayerState);
- syncPlayerState();
 
 
 const translations={"fr":{"languageLabel":"Langue","tagline":"Votre bibliothèque. Votre rythme.","heroEyebrow":"MON ESPACE MUSIQUE","heroTitle":"La musique,<br>à votre façon.","heroText":"Retrouvez vos morceaux personnels et choisissez votre ambiance.","chooseFiles":"Choisir mes fichiers audio","discoverMusic":"Découvrir de la musique","localFiles":"Les fichiers personnels restent sur votre appareil.","navHome":"Accueil","navLibrary":"Bibliothèque","navFavorites":"Favoris","navPlaylist":"Ma playlist","navOffline":"Hors connexion","navDiscover":"Découvrir","youtubeLink":"YouTube","moodsTitle":"Vos ambiances","collectionsTitle":"Des collections à imaginer","softPause":"Parenthèse douce","softPauseText":"Un univers pour ralentir.","newEnergy":"Nouvel élan","newEnergyText":"De l'énergie pour la journée.","freeMind":"Esprit libre","freeMindText":"Une ambiance pour se concentrer.","newHorizons":"Autres horizons","newHorizonsText":"De futures découvertes musicales.","interactiveCard":"Choisir cette ambiance","moodRelax":"Explorer détente","moodEnergy":"Explorer énergie","moodFocus":"Explorer concentration","moodExplore":"Explorer découvertes"},"en":{"languageLabel":"Language","tagline":"Your library. Your rhythm.","heroEyebrow":"MY MUSIC SPACE","heroTitle":"Music,<br>your way.","heroText":"Find your personal tracks and choose your mood.","chooseFiles":"Choose my audio files","discoverMusic":"Discover music","localFiles":"Your personal files stay on your device.","navHome":"Home","navLibrary":"Library","navFavorites":"Favorites","navPlaylist":"My playlist","navOffline":"Offline","navDiscover":"Discover","youtubeLink":"YouTube","moodsTitle":"Your moods","collectionsTitle":"Collections to explore","softPause":"A gentle pause","softPauseText":"A space to slow down.","newEnergy":"New energy","newEnergyText":"A boost for your day.","freeMind":"Clear mind","freeMindText":"A mood for concentration.","newHorizons":"New horizons","newHorizonsText":"Discover new music.","interactiveCard":"Choose this mood","moodRelax":"Explore calm","moodEnergy":"Explore energy","moodFocus":"Explore focus","moodExplore":"Explore new sounds"},"es":{"languageLabel":"Idioma","tagline":"Tu biblioteca. Tu ritmo.","heroEyebrow":"MI ESPACIO MUSICAL","heroTitle":"La música,<br>a tu manera.","heroText":"Encuentra tus canciones y elige tu ambiente.","chooseFiles":"Elegir mis archivos de audio","discoverMusic":"Descubrir música","localFiles":"Tus archivos personales permanecen en tu dispositivo.","navHome":"Inicio","navLibrary":"Biblioteca","navFavorites":"Favoritos","navPlaylist":"Mi lista","navOffline":"Sin conexión","navDiscover":"Descubrir","youtubeLink":"YouTube","moodsTitle":"Tus ambientes","collectionsTitle":"Colecciones para explorar","softPause":"Pausa tranquila","softPauseText":"Un espacio para relajarse.","newEnergy":"Nueva energía","newEnergyText":"Energía para tu día.","freeMind":"Mente libre","freeMindText":"Un ambiente para concentrarse.","newHorizons":"Nuevos horizontes","newHorizonsText":"Descubre nueva música.","interactiveCard":"Elegir este ambiente","moodRelax":"Explorar calma","moodEnergy":"Explorar energía","moodFocus":"Explorar concentración","moodExplore":"Explorar novedades"},"de":{"languageLabel":"Sprache","tagline":"Deine Bibliothek. Dein Rhythmus.","heroEyebrow":"MEIN MUSIKBEREICH","heroTitle":"Musik,<br>auf deine Art.","heroText":"Finde deine Musik und wähle deine Stimmung.","chooseFiles":"Audiodateien auswählen","discoverMusic":"Musik entdecken","localFiles":"Deine persönlichen Dateien bleiben auf deinem Gerät.","navHome":"Startseite","navLibrary":"Bibliothek","navFavorites":"Favoriten","navPlaylist":"Meine Playlist","navOffline":"Offline","navDiscover":"Entdecken","youtubeLink":"YouTube","moodsTitle":"Deine Stimmungen","collectionsTitle":"Sammlungen zum Entdecken","softPause":"Sanfte Pause","softPauseText":"Ein Ort zum Entspannen.","newEnergy":"Neue Energie","newEnergyText":"Energie für deinen Tag.","freeMind":"Freier Geist","freeMindText":"Eine Stimmung zum Konzentrieren.","newHorizons":"Neue Horizonte","newHorizonsText":"Entdecke neue Musik.","interactiveCard":"Diese Stimmung wählen","moodRelax":"Ruhe entdecken","moodEnergy":"Energie entdecken","moodFocus":"Fokus entdecken","moodExplore":"Neues entdecken"},"it":{"languageLabel":"Lingua","tagline":"La tua biblioteca. Il tuo ritmo.","heroEyebrow":"IL MIO SPAZIO MUSICALE","heroTitle":"La musica,<br>a modo tuo.","heroText":"Ritrova i tuoi brani e scegli la tua atmosfera.","chooseFiles":"Scegli i miei file audio","discoverMusic":"Scopri musica","localFiles":"I tuoi file personali restano sul dispositivo.","navHome":"Home","navLibrary":"Biblioteca","navFavorites":"Preferiti","navPlaylist":"La mia playlist","navOffline":"Offline","navDiscover":"Scopri","youtubeLink":"YouTube","moodsTitle":"Le tue atmosfere","collectionsTitle":"Collezioni da esplorare","softPause":"Pausa delicata","softPauseText":"Uno spazio per rallentare.","newEnergy":"Nuova energia","newEnergyText":"Energia per la giornata.","freeMind":"Mente libera","freeMindText":"Un'atmosfera per concentrarsi.","newHorizons":"Nuovi orizzonti","newHorizonsText":"Scopri nuova musica.","interactiveCard":"Scegli questa atmosfera","moodRelax":"Esplora relax","moodEnergy":"Esplora energia","moodFocus":"Esplora concentrazione","moodExplore":"Esplora novità"},"pt":{"languageLabel":"Idioma","tagline":"A tua biblioteca. O teu ritmo.","heroEyebrow":"O MEU ESPAÇO DE MÚSICA","heroTitle":"A música,<br>à tua maneira.","heroText":"Encontra as tuas músicas e escolhe o teu ambiente.","chooseFiles":"Escolher os meus ficheiros de áudio","discoverMusic":"Descobrir música","localFiles":"Os teus ficheiros pessoais permanecem no teu dispositivo.","navHome":"Início","navLibrary":"Biblioteca","navFavorites":"Favoritos","navPlaylist":"A minha playlist","navOffline":"Sem ligação","navDiscover":"Descobrir","youtubeLink":"YouTube","moodsTitle":"Os teus ambientes","collectionsTitle":"Coleções para explorar","softPause":"Pausa tranquila","softPauseText":"Um espaço para abrandar.","newEnergy":"Nova energia","newEnergyText":"Energia para o teu dia.","freeMind":"Mente livre","freeMindText":"Um ambiente para te concentrares.","newHorizons":"Novos horizontes","newHorizonsText":"Descobre novas músicas.","interactiveCard":"Escolher este ambiente","moodRelax":"Explorar tranquilidade","moodEnergy":"Explorar energia","moodFocus":"Explorar concentração","moodExplore":"Explorar novidades"}};
