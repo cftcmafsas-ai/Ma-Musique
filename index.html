@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mon Espace Musique</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#171735">
+<link rel="icon" href="./app-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./app-icon.svg">
 <style>
 :root{
  color-scheme:light;
@@ -1727,6 +1731,8 @@ restoreMusicState().finally(() => {
  if(title) observer.observe(title,{childList:true,characterData:true,subtree:true});
 })();
 </script>
+
+<script src="./app-pwa.js" defer></script>
 
 </body>
 </html>
