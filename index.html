@@ -225,6 +225,28 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
 
+
+/* Ambiance céleste : étoiles scintillantes, porte lumineuse et en-tête corrigé */
+body{background-color:#080b20!important;background-image:radial-gradient(ellipse at 18% 14%,#62439a88 0,transparent 36%),radial-gradient(ellipse at 83% 24%,#17638a77 0,transparent 34%),radial-gradient(ellipse at 50% 88%,#52226f66 0,transparent 44%),linear-gradient(145deg,#060817 0%,#101936 48%,#080b20 100%)!important}
+body:before{z-index:0!important;opacity:var(--star-opacity,.82)!important;animation:star-drift 34s linear infinite,star-twinkle 4.8s ease-in-out infinite alternate!important}
+body:after{z-index:0!important;opacity:.42!important;pointer-events:none}
+main{position:relative;z-index:1}
+@keyframes star-twinkle{0%{filter:brightness(.7);opacity:.48}50%{filter:brightness(1.7);opacity:1}100%{filter:brightness(.9);opacity:.68}}
+body.no-stars:before{display:none!important}
+body.stars-still:before{animation:none!important;opacity:.75!important}
+body.no-gate .celestial-gate{display:none!important}
+.entete{min-height:390px!important;padding:112px 18px 22px!important;background-position:center 68%!important}
+.entete .brand-line{position:absolute!important;top:18px!important;left:0!important;right:0!important;z-index:5!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:12px!important;width:100%!important;margin:0 auto!important;transform:none!important}
+.entete .header-title{font-size:clamp(21px,4.2vw,38px)!important;text-align:center!important}
+.entete .logo-r{width:62px!important;height:62px!important;flex:0 0 62px!important;margin:0!important}
+.celestial-gate{position:absolute;z-index:0;left:50%;bottom:4px;transform:translateX(-50%);width:clamp(180px,34vw,310px);height:245px;border:3px solid #e8caff;border-bottom:0;border-radius:160px 160px 0 0;opacity:.82;pointer-events:none;background:radial-gradient(ellipse at 50% 90%,#fff8 0,#e9b9ff55 22%,#8d71ff22 48%,transparent 72%);box-shadow:0 0 12px #fff,0 0 28px #dca7ff,0 0 65px #9874ff,inset 0 0 28px #fff8}
+.celestial-gate:before{content:"";position:absolute;inset:10px 10px 0;border:1px solid #f7e9ff;border-bottom:0;border-radius:150px 150px 0 0;box-shadow:inset 0 0 25px #fff8,0 0 24px #d7a5ff}
+#settings-dialog,#youtube-admin-dialog,#youtube-password-dialog{border-color:#a98bff;background:linear-gradient(145deg,#191735,#0d1934);color:#fff}
+#settings-dialog fieldset{border-color:#6659a6}
+#settings-dialog input[type=checkbox],#settings-dialog input[type=range]{accent-color:#ec8abd}
+#youtube-admin-dialog{width:min(560px,calc(100% - 24px))}
+@media(max-width:440px){.entete{min-height:330px!important;padding-top:92px!important}.entete .brand-line{top:14px!important;gap:8px!important}.entete .header-title{font-size:clamp(18px,5vw,25px)!important}.entete .logo-r{width:50px!important;height:50px!important;flex-basis:50px!important}.celestial-gate{height:200px;width:210px}}
+
 #player-dialog{width:min(760px,calc(100% - 24px));padding:20px;border:2px solid #ec8abd;border-radius:26px;background:radial-gradient(ellipse at 50% 0%,#46234f 0,#17152f 52%,#0c1830 100%);color:#fff7fd;box-shadow:0 0 0 3px #ec8abd22,0 0 32px #ec8abd66,0 24px 70px #0009}
 #player-dialog::backdrop{background:#050611c9;backdrop-filter:blur(8px)}
 #player-dialog>.actions{align-items:center;justify-content:flex-start;gap:10px;margin:10px 0}
@@ -320,6 +342,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
    <span class="rising-petal petal-seventeen"></span>
    <span class="rising-petal petal-eighteen"></span>
   </div>
+ <div class="celestial-gate" aria-hidden="true"></div>
  <div class="brand-line">
   <h2 class="header-title" data-i18n="brand">Mon Espace Musique</h2>
   <img class="logo-r" src="Logos%20Rodolphe%20Torres%20Tirado.jpeg" alt="Logo R de Rodolphe">
@@ -393,6 +416,27 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   </div>
  </fieldset>
  <p class="small">Le changement de langue est enregistré automatiquement sur cet appareil.</p>
+ <fieldset>
+  <legend>Administration propriétaire</legend>
+  <p class="small">Les réglages techniques et la clé API sont réservés au propriétaire.</p>
+  <button id="youtube-admin-open" class="primary" type="button">Paramètres administrateur</button>
+ </fieldset>
+ <fieldset>
+  <legend>Ambiance céleste</legend>
+  <label class="field"><span><input id="stars-enabled" type="checkbox" checked> Afficher les étoiles et points lumineux</span></label>
+  <label class="field"><span><input id="stars-twinkle" type="checkbox" checked> Faire scintiller les étoiles</span></label>
+  <label class="field"><span><input id="gate-enabled" type="checkbox" checked> Afficher la porte lumineuse</span></label>
+  <label class="field">Intensité lumineuse <input id="celestial-intensity" type="range" min="0" max="100" value="75"></label>
+  <button id="celestial-reset" type="button">Réinitialiser l’ambiance céleste</button>
+ </fieldset>
+</dialog>
+
+<dialog id="youtube-admin-dialog" aria-labelledby="youtube-admin-title">
+ <div class="actions"><h2 id="youtube-admin-title" style="margin:0">Paramètres administrateur</h2><button id="youtube-admin-close" type="button">✕ Fermer</button></div>
+ <p>Zone réservée au propriétaire. La clé API n’apparaît pas dans la page Découvrir et n’est pas demandée aux invités.</p>
+ <div class="field"><label for="youtube-admin-key">Clé YouTube Data API v3</label><input id="youtube-admin-key" type="password" autocomplete="off" placeholder="Saisir ou remplacer la clé API"></div>
+ <div class="actions"><button id="youtube-admin-save" class="primary" type="button">Enregistrer la clé</button><button id="youtube-admin-clear" type="button">Effacer la clé</button></div>
+ <p id="youtube-admin-status" class="small" role="status" aria-live="polite"></p>
 </dialog>
 
 <dialog id="player-dialog" aria-labelledby="player-title">
@@ -574,20 +618,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
  <section class="source-block">
   <h2>YouTube</h2>
-  <p>
-   Recherche dans le catalogue YouTube avec votre propre clé API.
-   La lecture se fait dans le lecteur officiel intégré.
-   Aucun téléchargement YouTube n'est proposé.
-  </p>
-  <div class="field">
-   <label for="youtube-key">Votre clé API YouTube Data API v3</label>
-   <input id="youtube-key" type="password" autocomplete="off"
-   placeholder="Collez votre clé API ici">
-  </div>
-  <div class="actions">
-   <button id="youtube-save">Enregistrer la clé</button>
-   <button id="youtube-edit" hidden>Modifier la clé</button>
-  </div>
+  <p>Recherchez des vidéos et des morceaux sur YouTube. Les réglages techniques sont gérés séparément par le propriétaire.</p>
   <div class="field">
    <label for="youtube-query">Rechercher sur YouTube</label>
    <input id="youtube-query" type="search"
@@ -677,8 +708,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 </section>
 
 <dialog id="youtube-password-dialog" aria-labelledby="youtube-password-title">
- <h2 id="youtube-password-title">Autorisation de modification</h2>
- <p>Saisissez votre mot de passe pour déverrouiller la clé API YouTube.</p>
+ <h2 id="youtube-password-title">Accès propriétaire</h2>
+ <p>Saisissez votre mot de passe propriétaire pour accéder aux réglages administrateur.</p>
  <div class="field">
   <label for="youtube-edit-password">Mot de passe</label>
   <input id="youtube-edit-password" type="password" autocomplete="current-password"
@@ -1431,91 +1462,45 @@ function getYoutubeKey(){
  try{return localStorage.getItem(youtubeStoreKey) || '';}
  catch(error){return '';}
 }
-const youtubeKeyInput = $('youtube-key');
-const youtubeSaveButton = $('youtube-save');
-const youtubeEditButton = $('youtube-edit');
-
-function lockYoutubeKey(){
- youtubeKeyInput.disabled = true;
- youtubeSaveButton.hidden = true;
- youtubeEditButton.hidden = false;
-}
-
-function unlockYoutubeKey(){
- youtubeKeyInput.disabled = false;
- youtubeSaveButton.hidden = false;
- youtubeEditButton.hidden = true;
- youtubeKeyInput.focus();
- youtubeKeyInput.select();
-}
-
-const savedYoutubeKey = getYoutubeKey();
-youtubeKeyInput.value = savedYoutubeKey;
-if(savedYoutubeKey){
- lockYoutubeKey();
-}
-
-youtubeSaveButton.onclick = () => {
- const key = youtubeKeyInput.value.trim();
- if(!key){
-  $('youtube-status').textContent = 'Collez votre clé API avant de l’enregistrer.';
-  return;
- }
- try{
-  localStorage.setItem(youtubeStoreKey,key);
-  youtubeKeyInput.value = key;
-  lockYoutubeKey();
-  $('youtube-status').textContent = 'Clé enregistrée et verrouillée dans ce navigateur.';
- }catch(error){
-  $('youtube-status').textContent = 'Le navigateur ne permet pas de conserver cette clé localement.';
- }
-};
-
 const youtubePasswordDialog = $('youtube-password-dialog');
 const youtubePasswordInput = $('youtube-edit-password');
 const youtubePasswordStatus = $('youtube-password-status');
+const youtubeAdminDialog = $('youtube-admin-dialog');
+const youtubeAdminKeyInput = $('youtube-admin-key');
 
-youtubeEditButton.onclick = () => {
+$('youtube-admin-open').onclick = () => {
  youtubePasswordInput.value = '';
  youtubePasswordStatus.textContent = '';
  youtubePasswordDialog.showModal();
  youtubePasswordInput.focus();
 };
-
 $('youtube-password-cancel').onclick = () => youtubePasswordDialog.close();
+$('youtube-admin-close').onclick = () => youtubeAdminDialog.close();
 
 $('youtube-password-confirm').onclick = async () => {
  const password = youtubePasswordInput.value;
- if(!password){
-  youtubePasswordStatus.textContent = 'Saisissez votre mot de passe.';
-  return;
- }
- youtubePasswordStatus.textContent = 'Vérification en cours…';
+ if(!password){youtubePasswordStatus.textContent='Saisissez votre mot de passe.';return;}
+ youtubePasswordStatus.textContent='Vérification en cours…';
  try{
-  const response = await fetch('/api/youtube-edit-auth',{
-   method:'POST',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({password})
-  });
-  const result = await response.json();
-  if(!response.ok || result.authorized !== true){
-   youtubePasswordStatus.textContent = result.error || 'Mot de passe refusé.';
-   youtubePasswordInput.select();
-   return;
-  }
+  const response=await fetch('/api/youtube-edit-auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password})});
+  const result=await response.json();
+  if(!response.ok||result.authorized!==true){youtubePasswordStatus.textContent=result.error||'Mot de passe refusé.';youtubePasswordInput.select();return;}
   youtubePasswordDialog.close();
-  unlockYoutubeKey();
-  $('youtube-status').textContent = 'Mot de passe accepté. Vous pouvez modifier votre clé.';
- }catch(error){
-  youtubePasswordStatus.textContent = 'Impossible de vérifier le mot de passe. Réessayez.';
- }
+  youtubeAdminKeyInput.value=getYoutubeKey();
+  $('youtube-admin-status').textContent='Accès propriétaire autorisé. La clé reste privée sur cet appareil.';
+  youtubeAdminDialog.showModal();
+ }catch(error){youtubePasswordStatus.textContent='Impossible de vérifier le mot de passe. Réessayez.';}
 };
-
-youtubePasswordInput.onkeydown = event => {
- if(event.key === 'Enter'){
-  event.preventDefault();
-  $('youtube-password-confirm').click();
- }
+youtubePasswordInput.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();$('youtube-password-confirm').click();}};
+$('youtube-admin-save').onclick=()=>{
+ const key=youtubeAdminKeyInput.value.trim();
+ if(!key){$('youtube-admin-status').textContent='Collez la clé API avant de l’enregistrer.';return;}
+ try{localStorage.setItem(youtubeStoreKey,key);$('youtube-admin-status').textContent='Clé API enregistrée dans les paramètres propriétaire de cet appareil.';}
+ catch(error){$('youtube-admin-status').textContent='Le navigateur ne permet pas de conserver cette clé.';}
+};
+$('youtube-admin-clear').onclick=()=>{
+ try{localStorage.removeItem(youtubeStoreKey);youtubeAdminKeyInput.value='';$('youtube-admin-status').textContent='Clé API effacée de cet appareil.';}
+ catch(error){$('youtube-admin-status').textContent='Impossible de supprimer la clé.';}
 };
 
 function playYouTube(track){
@@ -1613,11 +1598,11 @@ function renderYoutubeResults(items){
 }
 
 async function searchYouTube(){
- const key = $('youtube-key').value.trim() || getYoutubeKey();
+ const key = getYoutubeKey();
  const query = $('youtube-query').value.trim();
  const status = $('youtube-status');
  if(!key){
-  status.textContent = 'Veuillez saisir votre clé API YouTube Data API v3.';
+  status.textContent = 'La recherche YouTube n’est pas configurée. Le propriétaire doit renseigner la clé dans Paramètres → Paramètres administrateur.';
   return;
  }
  if(!query){
@@ -2189,6 +2174,28 @@ window.addEventListener('pagehide',event => {
   });
  }
 });
+
+const celestialPrefsKey='mon-espace-musique-celestial-v1';
+function applyCelestialPrefs(){
+ let prefs={stars:true,twinkle:true,gate:true,intensity:75};
+ try{prefs=Object.assign(prefs,JSON.parse(localStorage.getItem(celestialPrefsKey)||'{}'));}catch(error){}
+ document.body.classList.toggle('no-stars',!prefs.stars);
+ document.body.classList.toggle('stars-still',!!prefs.stars&&!prefs.twinkle);
+ document.body.classList.toggle('no-gate',!prefs.gate);
+ document.documentElement.style.setProperty('--star-opacity',String(Math.max(0,Math.min(100,Number(prefs.intensity)||0))/100));
+ $('stars-enabled').checked=!!prefs.stars;
+ $('stars-twinkle').checked=!!prefs.twinkle;
+ $('gate-enabled').checked=!!prefs.gate;
+ $('celestial-intensity').value=String(prefs.intensity);
+}
+function saveCelestialPrefs(){
+ const prefs={stars:$('stars-enabled').checked,twinkle:$('stars-twinkle').checked,gate:$('gate-enabled').checked,intensity:Number($('celestial-intensity').value)};
+ try{localStorage.setItem(celestialPrefsKey,JSON.stringify(prefs));}catch(error){}
+ applyCelestialPrefs();
+}
+['stars-enabled','stars-twinkle','gate-enabled','celestial-intensity'].forEach(id=>$(id).addEventListener('input',saveCelestialPrefs));
+$('celestial-reset').onclick=()=>{try{localStorage.removeItem(celestialPrefsKey);}catch(error){}applyCelestialPrefs();};
+applyCelestialPrefs();
 
 applyTheme();
 restoreMusicState().finally(() => {
