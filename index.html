@@ -48,7 +48,8 @@ h2{line-height:1.25}
 .track-name{flex:1;min-width:180px;overflow-wrap:anywhere}
 .entete{
  position:relative;isolation:isolate;overflow:hidden;text-align:center;
- padding:22px 18px 20px;border:1px solid #d8c9ef;border-radius:24px;
+ display:flex;flex-direction:column;justify-content:flex-start;min-height:340px;
+ padding:18px 18px 20px;border:1px solid #d8c9ef;border-radius:24px;
  background-image:linear-gradient(120deg,rgba(255,255,255,.72),rgba(246,242,255,.62)),
   url("https://raw.githubusercontent.com/cftcmafsas-ai/Guerisseur-dame/main/Ne%CC%81nuphar%2C%20gue%CC%81risseur%20de%20l%E2%80%99a%CC%82me.PNG");
  background-size:cover;background-position:center 48%;
@@ -179,7 +180,7 @@ body:after{opacity:.32;background:radial-gradient(ellipse at 50% 40%,transparent
 @keyframes star-drift{from{transform:translateY(0)}to{transform:translateY(-260px)}}
 main{max-width:1180px;padding-top:30px}
 .entete{position:relative;display:flex;flex-direction:column;align-items:center;min-height:320px;padding:24px 18px 18px;border:2px solid #b99cff;border-radius:28px;background-color:#171735;background-image:linear-gradient(125deg,rgba(10,12,30,.12),rgba(17,28,56,.16)),url("https://raw.githubusercontent.com/cftcmafsas-ai/Guerisseur-dame/main/Ne%CC%81nuphar%2C%20gue%CC%81risseur%20de%20l%E2%80%99a%CC%82me.PNG");background-size:cover;background-position:center center;background-repeat:no-repeat;box-shadow:0 18px 55px #05061588,inset 0 0 0 1px #ec8abd,0 0 14px #9b72ff66;overflow:hidden}
-.entete .brand-line{order:1;position:relative;left:0;z-index:2;display:flex;flex-direction:row-reverse;align-items:center;justify-content:center;gap:14px;width:100%;max-width:100%;margin:0 auto;transform:none}
+.entete .brand-line{order:-1;position:relative;left:0;z-index:3;display:flex;flex-direction:row-reverse;align-items:center;justify-content:center;gap:14px;width:100%;max-width:100%;margin:0 auto;transform:none;flex:0 0 auto}
 .entete .header-title{margin:0!important;color:#fff;letter-spacing:.035em;text-shadow:0 2px 12px #08091dcc;font-size:clamp(22px,4.2vw,38px);line-height:1.12}
 .entete .header-tagline{order:2;position:relative;z-index:2;text-shadow:0 2px 10px #08091dcc}
 .entete .logo-r{height:66px;width:66px;flex:0 0 66px;margin:0;border:2px solid #a98bff;border-radius:50%;object-fit:contain;object-position:center;background:#080812;padding:2px;box-shadow:0 0 0 3px #ec8abd55,0 0 28px #9874ff99,0 0 42px #ec8abd44}
@@ -754,6 +755,7 @@ const say = message => $('status').textContent = message;
 const DB_NAME = 'mon-espace-musique-data';
 const DB_STORE = 'app';
 let saveTimer = null;
+let musicStateReady = false;
 function openMusicDB(){
  return new Promise((resolve,reject) => {
   if(!('indexedDB' in window)){reject(new Error('Stockage local indisponible'));return;}
@@ -794,8 +796,9 @@ async function saveMusicState(){
  }finally{ if(db) db.close(); }
 }
 function scheduleMusicSave(){
+ if(!musicStateReady) return;
  clearTimeout(saveTimer);
- saveTimer = setTimeout(saveMusicState,300);
+ saveTimer = setTimeout(saveMusicState,500);
 }
 async function restoreMusicState(){
  let db;
@@ -807,7 +810,7 @@ async function restoreMusicState(){
    request.onsuccess = () => resolve(request.result || null);
    request.onerror = () => reject(request.error);
   });
-  if(!saved) return;
+  if(!saved){ musicStateReady=true; return; }
   tracks = (saved.tracks || []).map(item => {
    const track = {...item};
    delete track.fileBlob; delete track.fileName; delete track.fileType; delete track.offlineBlob;
@@ -829,9 +832,11 @@ async function restoreMusicState(){
    id:folder.id,name:folder.name,trackIds:(folder.trackIds || []).filter(id => tracks.some(track => track.id === id))
   }));
   offlineJamendo = (saved.offlineJamendo || []).map(id => tracks.find(track => track.id === id)).filter(Boolean);
+  musicStateReady = true;
  }catch(error){
   console.warn('Restauration de la bibliothèque impossible',error);
-  say('La bibliothèque précédente n’a pas pu être restaurée sur cet appareil.');
+  musicStateReady = false;
+  say('La sauvegarde locale n’a pas pu être lue. Aucune sauvegarde vide ne sera écrite par-dessus les données existantes.');
  }finally{ if(db) db.close(); }
 }
 const youtubeStoreKey = 'mon-espace-musique-youtube-key';
@@ -906,6 +911,7 @@ function addTrack(track){
  );
  if(duplicate) return duplicate;
  tracks.push(track);
+ scheduleMusicSave();
  return track;
 }
 
@@ -1001,7 +1007,7 @@ function list(targetId,items,kind){
   actions.append(makeButton('▶ Écouter',()=>{queue=items.map(item=>item.id);playQueueIndex(index);}));
   if(track.file) actions.append(makeButton('Partager le fichier',()=>shareTrack(track)));
   else if(track.remote && track.url) actions.append(makeButton('Partager le lien',()=>shareTrack(track)));
-  const favorite=makeButton(favorites.has(track.id)?'Retirer des favoris':'Favori',()=>{
+  const favorite=makeButton(favorites.has(track.id)?'♥ Retirer des favoris':'♡ Ajouter aux favoris',()=>{
    if(favorites.has(track.id))favorites.delete(track.id);else favorites.add(track.id);
    scheduleMusicSave();render();
   });
@@ -1026,6 +1032,9 @@ function list(targetId,items,kind){
     userPlaylists.forEach(folder=>folder.trackIds=folder.trackIds.filter(id=>id!==track.id));
     scheduleMusicSave();render();
    }));
+  }else if(kind==='favorites'){
+   actions.append(makeButton('Retirer des favoris',()=>{favorites.delete(track.id);scheduleMusicSave();render();}));
+   actions.append(makeButton(playlist.includes(track.id)?'Dans la playlist':'Ajouter à la playlist',()=>addToPlaylist(track)));
   }else if(kind==='collection'){
    actions.append(makeButton('Retirer du dossier',()=>{
     const folder=userPlaylists.find(item=>item.id===targetFolderId);
@@ -1077,6 +1086,7 @@ function renderUserPlaylists(){
     info.append(name,artist);details.append(info);
     const buttons=document.createElement('div');buttons.className='actions';
     buttons.append(makeButton('▶ Écouter',()=>{queue=items.map(item=>item.id);playQueueIndex(index);}));
+    buttons.append(makeButton(favorites.has(track.id)?'♥ Favori':'♡ Ajouter aux favoris',()=>{if(favorites.has(track.id))favorites.delete(track.id);else favorites.add(track.id);scheduleMusicSave();render();}));
     buttons.append(makeButton('Retirer',()=>{folder.trackIds=folder.trackIds.filter(id=>id!==track.id);scheduleMusicSave();render();}));
     row.append(details,buttons);listBox.append(row);
    });
@@ -1153,7 +1163,6 @@ function renderOffline(){
    jamendoBox.append(row);
   });
  }
- scheduleMusicSave();
 }
 
 function render(){
@@ -1583,6 +1592,7 @@ function renderYoutubeResults(items){
   const actions = document.createElement('div');
   actions.className = 'actions';
   actions.append(makeButton('▶ Lire dans le lecteur',() => playYouTube(track)));
+  actions.append(makeButton(favorites.has(track.id)?'♥ Favori':'♡ Ajouter aux favoris',()=>{if(favorites.has(track.id))favorites.delete(track.id);else favorites.add(track.id);scheduleMusicSave();render();}));
   const add = makeButton(
    playlist.includes(track.id) ? '✓ Dans ma playlist' : '＋ Ajouter à ma playlist',
    () => {
