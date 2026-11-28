@@ -1449,6 +1449,22 @@ function playYouTube(track){
  audio.pause();
  audio.removeAttribute('src');
  audio.load();
+ $('now').textContent = 'YouTube : ' + track.name;
+ const watchUrl = 'https://www.youtube.com/watch?v=' + encodeURIComponent(track.youtubeId);
+ const originalLink = $('youtube-open-original');
+ if(originalLink) originalLink.href = watchUrl;
+
+ // La lecture intégrée n'est pas autorisée pour toutes les vidéos.
+ // Depuis un clic utilisateur, ouvrir d'abord la page officielle YouTube :
+ // elle gère les restrictions, les publicités et les vidéos réservées aux applis.
+ const opened = window.open(watchUrl,'_blank');
+ if(opened){
+  say('Ouverture de « '+track.name+' » sur YouTube pour lancer la lecture.');
+  return;
+ }
+
+ // Si le navigateur bloque les nouveaux onglets, conserver le lecteur intégré
+ // avec un lien de secours visible vers la page officielle.
  resetLyrics();
  loadLyrics();
  $('player-dialog .player-shell').classList.remove('is-playing');
@@ -1457,15 +1473,11 @@ function playYouTube(track){
  $('youtube-player-container').hidden = false;
  $('youtube-player-container').style.display = 'block';
  $('youtube-playing-title').textContent = track.name;
- $('now').textContent = 'YouTube : ' + track.name;
- const frame = $('youtube-frame');
- const originalLink = $('youtube-open-original');
- if(originalLink) originalLink.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(track.youtubeId);
- // Ouvrir d'abord le lecteur : certains navigateurs mobiles bloquent
- // l'autoplay d'une iframe dont la navigation démarre dans une fenêtre fermée.
  openPlayer();
+ const frame = $('youtube-frame');
  frame.src = 'https://www.youtube.com/embed/' +
   encodeURIComponent(track.youtubeId) + '?autoplay=1&controls=1&playsinline=1&rel=0';
+ say('Si la vidéo ne démarre pas dans le lecteur, utilisez le lien « ouvrir sur YouTube ».');
 }
 
 function renderYoutubeResults(items){
