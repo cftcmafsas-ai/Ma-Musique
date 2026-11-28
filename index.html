@@ -82,10 +82,28 @@ h2{line-height:1.25}
 .petal-twelve{--drift:28px;--turn:-58deg;animation-delay:3.6s}
 @keyframes petal-rise{
  0%{opacity:0;transform:translate(0,0) rotate(0) scale(.55)}
- 14%{opacity:.95}
- 72%{opacity:.85}
- 100%{opacity:0;transform:translate(var(--drift),-112px) rotate(var(--turn)) scale(1.05)}
+ 10%{opacity:.98}
+ 76%{opacity:.9}
+ 100%{opacity:0;transform:translate(var(--drift),-278px) rotate(var(--turn)) scale(1.12)}
 }
+.petal-one{left:18%;--drift:-24px}
+.petal-two{left:32%;--drift:34px}
+.petal-three{left:43%;--drift:-28px}
+.petal-four{left:57%;--drift:30px}
+.petal-five{left:72%;--drift:-35px}
+.petal-six{left:83%;--drift:20px}
+.petal-seven{left:25%;--drift:52px}
+.petal-eight{left:66%;--drift:-52px}
+.petal-nine{left:49%;--drift:16px}
+.petal-ten{left:90%;--drift:-40px}
+.petal-eleven{left:10%;--drift:42px}
+.petal-twelve{left:77%;--drift:25px}
+.petal-thirteen{left:38%;--drift:-55px;--turn:38deg;animation-delay:.9s}
+.petal-fourteen{left:61%;--drift:48px;--turn:-36deg;animation-delay:1.55s}
+.petal-fifteen{left:14%;--drift:18px;--turn:52deg;animation-delay:2.2s}
+.petal-sixteen{left:86%;--drift:-18px;--turn:-42deg;animation-delay:2.85s}
+.petal-seventeen{left:53%;--drift:-62px;--turn:28deg;animation-delay:3.1s}
+.petal-eighteen{left:29%;--drift:60px;--turn:-25deg;animation-delay:3.45s}
 @media(max-width:420px){
  .entete{padding:18px 12px 16px;border-radius:20px;background-position:center}
  .brand-mark .logo-r{width:58px;height:58px}
@@ -140,7 +158,24 @@ dialog::backdrop{background:#0006}
 }
 
 :root{--bg:#090b1c;--panel:#151832;--text:#f5f3ff;--muted:#c0c2df;--line:#34385f;--accent:#ec8abd;--rose:#ec8abd;--hero-start:#241a55;--hero-end:#102d55;--glow:#7c5cff}
-body{background:radial-gradient(ellipse at 12% 0%,#252052 0,transparent 36%),radial-gradient(ellipse at 88% 18%,#102d50 0,transparent 32%),var(--bg);color:var(--text)}
+body{position:relative;isolation:isolate;background:
+ radial-gradient(ellipse at 16% 8%,#49307888 0,transparent 34%),
+ radial-gradient(ellipse at 88% 22%,#15517a77 0,transparent 32%),
+ radial-gradient(ellipse at 52% 100%,#3b1b5680 0,transparent 42%),
+ linear-gradient(145deg,#07091b 0%,#101632 48%,#090b20 100%);color:var(--text)}
+body:before,body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+body:before{opacity:.72;background-image:
+ radial-gradient(2px 2px at 7% 13%,#fff 45%,transparent 60%),
+ radial-gradient(1.5px 1.5px at 18% 72%,#f7c9ed 45%,transparent 60%),
+ radial-gradient(2px 2px at 31% 29%,#fff 45%,transparent 60%),
+ radial-gradient(1px 1px at 43% 84%,#c9d8ff 45%,transparent 60%),
+ radial-gradient(2px 2px at 57% 12%,#fff 45%,transparent 60%),
+ radial-gradient(1.5px 1.5px at 69% 61%,#f7c9ed 45%,transparent 60%),
+ radial-gradient(2px 2px at 82% 34%,#fff 45%,transparent 60%),
+ radial-gradient(1px 1px at 94% 79%,#c9d8ff 45%,transparent 60%);
+ background-size:280px 260px;animation:star-drift 32s linear infinite}
+body:after{opacity:.32;background:radial-gradient(ellipse at 50% 40%,transparent 20%,#030511aa 100%);box-shadow:inset 0 0 120px #02030d}
+@keyframes star-drift{from{transform:translateY(0)}to{transform:translateY(-260px)}}
 main{max-width:1180px;padding-top:30px}
 .entete{position:relative;display:flex;flex-direction:column;align-items:center;min-height:320px;padding:24px 18px 18px;border:2px solid #b99cff;border-radius:28px;background-color:#171735;background-image:linear-gradient(125deg,rgba(10,12,30,.12),rgba(17,28,56,.16)),url("https://raw.githubusercontent.com/cftcmafsas-ai/Guerisseur-dame/main/Ne%CC%81nuphar%2C%20gue%CC%81risseur%20de%20l%E2%80%99a%CC%82me.PNG");background-size:cover;background-position:center center;background-repeat:no-repeat;box-shadow:0 18px 55px #05061588,inset 0 0 0 1px #ec8abd,0 0 14px #9b72ff66;overflow:hidden}
 .entete .brand-line{order:1;position:relative;z-index:2;display:flex;flex-direction:row-reverse;align-items:center;justify-content:center;gap:14px;width:100%;max-width:100%;margin-top:0}
@@ -188,13 +223,29 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
 
-#player-dialog{width:min(760px,calc(100% - 24px));padding:20px;border:1px solid #76578d;border-radius:24px;background:linear-gradient(145deg,#17152f,#0c1830);color:#f8f4ff;box-shadow:0 24px 70px #0009}
+#player-dialog{width:min(760px,calc(100% - 24px));padding:20px;border:2px solid #ec8abd;border-radius:26px;background:radial-gradient(ellipse at 50% 0%,#46234f 0,#17152f 52%,#0c1830 100%);color:#fff7fd;box-shadow:0 0 0 3px #ec8abd22,0 0 32px #ec8abd66,0 24px 70px #0009}
 #player-dialog::backdrop{background:#050611c9;backdrop-filter:blur(8px)}
 #player-dialog>.actions{align-items:center;justify-content:flex-start;gap:10px;margin:10px 0}
-#player-dialog #now{display:block;margin:12px 0;font-size:18px;line-height:1.4}
-#player-dialog audio{width:100%;height:44px;accent-color:#dc83bd}
-#player-dialog button,#player-dialog select{background:#202448;color:#f4f1ff;border-color:#4b4d7e}
-#player-dialog .small{color:#c0c2df}
+#player-dialog .player-shell{padding:22px;border:2px solid #ec8abd;border-radius:22px;background:linear-gradient(145deg,#281a43,#171a39 58%,#102b48);box-shadow:inset 0 0 24px #ec8abd22,0 0 24px #ec8abd33}
+#player-dialog .player-art{height:142px;position:relative;display:grid;place-items:center;margin:0 auto 12px}
+#player-dialog .player-art-ring{position:absolute;width:128px;height:128px;border:2px solid #f3a5d0;border-radius:50%;box-shadow:0 0 18px #ec8abd,0 0 42px #9874ff;animation:player-ring 5s linear infinite}
+#player-dialog .player-art-disc{width:94px;height:94px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:38px;background:radial-gradient(circle,#f9c2e0 0 5%,#8d4a9d 7% 18%,#18142e 20% 42%,#ec8abd 44% 47%,#17152f 50%);box-shadow:0 0 26px #ec8abd99;animation:player-disc 8s linear infinite}
+#player-dialog .player-track-info{text-align:center;margin:8px 0 16px}
+#player-dialog .player-track-info strong{display:block;font-size:19px;color:#fff;overflow-wrap:anywhere}
+#player-dialog .player-track-info span{font-size:13px;color:#f4b9db}
+#player-dialog audio{display:none}
+#player-dialog .player-progress{display:flex;align-items:center;gap:9px;color:#f6c6e2;font-size:12px;font-variant-numeric:tabular-nums}
+#player-dialog .player-progress input{flex:1;min-width:0;accent-color:#ec8abd}
+#player-dialog .player-main-controls{display:flex;align-items:center;justify-content:center;gap:18px;margin:14px 0}
+#player-dialog button,#player-dialog select{background:linear-gradient(145deg,#352044,#202448);color:#fff7fd;border:1px solid #ec8abd;box-shadow:0 0 12px #ec8abd22}
+#player-dialog .player-main-controls button{width:54px;height:54px;border-radius:50%;font-size:21px;padding:0}
+#player-dialog .player-main-controls .player-play{width:68px;height:68px;background:linear-gradient(135deg,#f3a5d0,#b16be3 60%,#6a8fff);border:2px solid #ffd7ed;font-size:27px;box-shadow:0 0 20px #ec8abd99,0 0 34px #9874ff55}
+#player-dialog .player-options{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:14px;border-top:1px solid #ec8abd88}
+#player-dialog .player-options label{display:flex;align-items:center;gap:8px;color:#ffd7ed;font-size:13px}
+#player-dialog .player-options input[type=range]{width:90px;accent-color:#ec8abd}
+#player-dialog .small{color:#f0cce2}
+@keyframes player-disc{to{transform:rotate(360deg)}}
+@keyframes player-ring{to{transform:rotate(-360deg)}}
 
 @media(prefers-reduced-motion:reduce){.player-art-disc,.player-art-ring,.player-eq i{animation:none!important}}
 
@@ -232,6 +283,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
    <span class="rising-petal petal-ten"></span>
    <span class="rising-petal petal-eleven"></span>
    <span class="rising-petal petal-twelve"></span>
+   <span class="rising-petal petal-thirteen"></span>
+   <span class="rising-petal petal-fourteen"></span>
+   <span class="rising-petal petal-fifteen"></span>
+   <span class="rising-petal petal-sixteen"></span>
+   <span class="rising-petal petal-seventeen"></span>
+   <span class="rising-petal petal-eighteen"></span>
   </div>
  <div class="brand-line">
   <h2 class="header-title" data-i18n="brand">Mon Espace Musique</h2>
@@ -314,24 +371,36 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <h2 id="player-title" style="margin:0">Lecteur</h2>
   <button id="player-close">✕ Fermer</button>
  </div>
- <strong id="now">Aucun morceau sélectionné</strong>
- <audio id="audio" controls preload="metadata"
-  style="width:100%;height:44px;margin:12px 0"
-  aria-label="Lecture audio"></audio>
- <div class="actions">
-  <button id="prev" disabled>⏮ Précédent</button>
-  <button id="next" disabled>Suivant ⏭</button>
- </div>
- <div class="actions">
-  <button id="shuffle" aria-pressed="false">Aléatoire : non</button>
-  <button id="repeat" aria-pressed="false">Répéter : non</button>
-  <label for="timer">Arrêt dans</label>
-  <select id="timer">
-   <option value="0">Désactivé</option>
-   <option value="15">15 minutes</option>
-   <option value="30">30 minutes</option>
-   <option value="60">60 minutes</option>
-  </select>
+ <div class="player-shell">
+  <div class="player-art">
+   <div class="player-art-ring"></div><div class="player-art-disc">♫</div>
+   <div class="player-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="player-track-info">
+   <strong id="now">Aucun morceau sélectionné</strong>
+   <span>Votre musique, votre univers</span>
+  </div>
+  <audio id="audio" preload="metadata" aria-label="Lecture audio"></audio>
+  <div class="player-progress">
+   <span id="current-time">0:00</span>
+   <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position dans le morceau">
+   <span id="duration">0:00</span>
+  </div>
+  <div class="player-main-controls">
+   <button id="prev" disabled aria-label="Morceau précédent">⏮</button>
+   <button id="play-toggle" class="player-play" aria-label="Lire">▶</button>
+   <button id="next" disabled aria-label="Morceau suivant">⏭</button>
+  </div>
+  <div class="player-options">
+   <button id="shuffle" aria-pressed="false">Aléatoire : non</button>
+   <button id="repeat" aria-pressed="false">Répéter : non</button>
+   <label for="volume">Volume <input id="volume" type="range" min="0" max="100" value="80" aria-label="Volume"></label>
+   <label for="timer">Arrêt dans</label>
+   <select id="timer">
+    <option value="0">Désactivé</option><option value="15">15 minutes</option>
+    <option value="30">30 minutes</option><option value="60">60 minutes</option>
+   </select>
+  </div>
  </div>
  <div id="youtube-player-container" hidden>
   <h3 id="youtube-playing-title">Lecture YouTube</h3>
@@ -1087,14 +1156,45 @@ $('play-list').onclick = () => {
 $('next').onclick = () => nextTrack(false);
 $('prev').onclick = () => {
  if(!queue.length) return;
- if(audio.currentTime > 3){
-  audio.currentTime = 0;
-  return;
- }
- playQueueIndex((position - 1 + queue.length) % queue.length);
+ if(audio.currentTime > 3){audio.currentTime=0;return;}
+ playQueueIndex((position-1+queue.length)%queue.length);
 };
+const playToggle=$('play-toggle'),seek=$('seek'),volume=$('volume');
+const formatTime=value=>{
+ if(!Number.isFinite(value)||value<0)return '0:00';
+ const minutes=Math.floor(value/60),seconds=Math.floor(value%60);
+ return minutes+':'+String(seconds).padStart(2,'0');
+};
+function syncPlayer(){
+ playToggle.textContent=audio.paused?'▶':'Ⅱ';
+ playToggle.setAttribute('aria-label',audio.paused?'Lire':'Mettre en pause');
+ playToggle.classList.toggle('is-playing',!audio.paused);
+}
+playToggle.onclick=()=>{
+ if(audio.paused)audio.play().catch(()=>say('Impossible de lancer ce morceau.'));
+ else audio.pause();
+};
+audio.addEventListener('play',syncPlayer);
+audio.addEventListener('pause',syncPlayer);
+audio.addEventListener('loadedmetadata',()=>{
+ $('duration').textContent=formatTime(audio.duration);
+ syncPlayer();
+});
+audio.addEventListener('timeupdate',()=>{
+ $('current-time').textContent=formatTime(audio.currentTime);
+ if(Number.isFinite(audio.duration)&&audio.duration>0){
+  seek.value=String(Math.round(audio.currentTime/audio.duration*1000));
+ }
+});
+seek.oninput=()=>{
+ if(Number.isFinite(audio.duration)&&audio.duration>0)
+  audio.currentTime=Number(seek.value)/1000*audio.duration;
+};
+volume.oninput=()=>{audio.volume=Number(volume.value)/100;};
+audio.volume=.8;
 audio.onended = () => nextTrack(true);
 audio.onerror = () => say('Ce fichier ne peut pas être lu dans ce navigateur.');
+syncPlayer();
 $('shuffle').onclick = function(){
  shuffle = !shuffle;
  this.setAttribute('aria-pressed',String(shuffle));
