@@ -394,6 +394,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
     referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
    <p class="small">La vidéo est lue directement ici, dans Mon Espace Musique.</p>
+   <p class="small"><a id="youtube-open-original" class="link" href="https://www.youtube.com/" target="_blank" rel="noopener">Si la lecture ne démarre pas, ouvrir la vidéo sur YouTube</a></p>
   </div>
   <div class="player-art" id="player-art">
    <div class="player-art-ring"></div><div class="player-art-disc">♫</div>
@@ -1458,9 +1459,13 @@ function playYouTube(track){
  $('youtube-playing-title').textContent = track.name;
  $('now').textContent = 'YouTube : ' + track.name;
  const frame = $('youtube-frame');
- frame.src = 'https://www.youtube-nocookie.com/embed/' +
-  encodeURIComponent(track.youtubeId) + '?autoplay=1&playsinline=1&rel=0';
+ const originalLink = $('youtube-open-original');
+ if(originalLink) originalLink.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(track.youtubeId);
+ // Ouvrir d'abord le lecteur : certains navigateurs mobiles bloquent
+ // l'autoplay d'une iframe dont la navigation démarre dans une fenêtre fermée.
  openPlayer();
+ frame.src = 'https://www.youtube.com/embed/' +
+  encodeURIComponent(track.youtubeId) + '?autoplay=1&controls=1&playsinline=1&rel=0';
 }
 
 function renderYoutubeResults(items){
