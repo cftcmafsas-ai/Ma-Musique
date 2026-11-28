@@ -198,6 +198,22 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
 @media(prefers-reduced-motion:reduce){.player-art-disc,.player-art-ring,.player-eq i{animation:none!important}}
 
+
+.feature-panel{margin:22px 0;padding:22px;border:1px solid #62558f;border-radius:22px;background:linear-gradient(145deg,#191d3d,#111831);box-shadow:0 12px 32px #02051566}
+.feature-heading{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}
+.feature-heading>span{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#d879b5,#9369f5);font-weight:800;color:#fff}
+.feature-heading h2{margin:0 0 5px;color:#fff}.feature-heading p{margin:0;color:#c5c9e6}
+.mix-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}
+.mix-controls label{display:grid;gap:8px;color:#e5e2fb;font-size:14px}
+.mix-controls input[type=range]{width:100%;accent-color:#d879b5}
+.mix-controls select{width:100%;background:#171a38;color:#fff;border:1px solid #6659a6;border-radius:12px;padding:10px}
+.feature-list{display:grid;gap:8px;margin-top:12px}
+.feature-list .row{padding:10px 0;border-bottom:1px solid #34385f}
+.feature-list .row:last-child{border-bottom:0}
+.feature-list .track-name{color:#f5f3ff}
+.ambience-buttons{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+.ambience-buttons button[aria-pressed=true]{background:linear-gradient(115deg,#d879b5,#9369f5);color:white}
+@media(max-width:650px){.mix-controls{grid-template-columns:1fr}.feature-panel{padding:16px}.feature-heading{gap:10px}}
 </style>
 </head>
 <body>
@@ -361,6 +377,35 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <article class="card home-card"><h3 data-i18n="freeMind">Esprit libre</h3><p data-i18n="freeMindText">Une ambiance pour se concentrer.</p><span class="small" data-i18n="interactiveCard">Choisir cette ambiance</span><button type="button" data-mood="Concentration" data-i18n="moodFocus">Explorer</button></article>
   <article class="card home-card"><h3 data-i18n="newHorizons">Autres horizons</h3><p data-i18n="newHorizonsText">De futures découvertes musicales.</p><span class="small" data-i18n="interactiveCard">Choisir cette ambiance</span><button type="button" data-mood="Découverte" data-i18n="moodExplore">Explorer</button></article>
  </div>
+
+ <section class="feature-panel" id="smart-mix">
+  <div class="feature-heading"><span>01</span><div><h2>Mix intelligent</h2><p>Composez une sélection à partir de votre bibliothèque, de vos favoris et de vos envies.</p></div></div>
+  <div class="mix-controls">
+   <label>Énergie <input id="mix-energy" type="range" min="0" max="100" value="55"></label>
+   <label>Tempo souhaité <input id="mix-tempo" type="range" min="0" max="100" value="50"></label>
+   <label>Calme <input id="mix-calm" type="range" min="0" max="100" value="45"></label>
+  </div>
+  <div class="actions"><button class="primary" id="mix-generate">Créer mon mix</button><button id="mix-play" disabled>Écouter le mix</button></div>
+  <p id="mix-status" class="small" aria-live="polite">Ajoutez quelques morceaux pour composer votre première sélection.</p>
+  <div id="mix-queue" class="feature-list"></div>
+ </section>
+ <section class="feature-panel" id="music-radar">
+  <div class="feature-heading"><span>02</span><div><h2>Radar musical</h2><p>Repérez les artistes présents dans vos écoutes, gardez vos découvertes préférées et explorez de nouvelles pistes.</p></div></div>
+  <div class="actions"><button class="primary" id="radar-refresh">Analyser ma bibliothèque</button></div>
+  <div id="radar-results" class="feature-list"><p class="small">Le radar se construit à partir des artistes renseignés dans vos morceaux.</p></div>
+ </section>
+ <section class="feature-panel" id="ambience-studio">
+  <div class="feature-heading"><span>03</span><div><h2>Studio d'ambiance</h2><p>Créez un fond sonore doux pendant votre écoute ou vos moments de concentration.</p></div></div>
+  <div class="ambience-buttons">
+   <button data-ambience="rain">Pluie</button><button data-ambience="waves">Vagues</button><button data-ambience="fire">Feu de cheminée</button><button data-ambience="wind">Vent</button>
+  </div>
+  <div class="mix-controls">
+   <label>Volume de l'ambiance <input id="ambience-volume" type="range" min="0" max="100" value="22"></label>
+   <label>Minuteur <select id="ambience-timer"><option value="0">Sans minuteur</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select></label>
+  </div>
+  <div class="actions"><button id="ambience-stop">Arrêter l'ambiance</button></div>
+  <p id="ambience-status" class="small" aria-live="polite">Choisissez une ambiance pour la lancer. Le son est généré directement par votre navigateur.</p>
+ </section>
 </section>
 
 <section id="library" class="view" hidden>
@@ -1530,6 +1575,142 @@ async function searchJamendo(){
 $('jamendo-search').onclick = searchJamendo;
 $('jamendo-query').onkeydown = event => {
  if(event.key === 'Enter') searchJamendo();
+};
+
+
+/* OUTILS MUSICAUX : mix intelligent, radar et ambiances générées localement. */
+function artistOf(track){
+ if(track.artist && track.artist.trim()) return track.artist.trim();
+ const parts=String(track.name||'').split(/\s+[—-]\s+/);
+ return parts.length>1 ? parts.slice(1).join(' — ').trim() : '';
+}
+function mixScore(track,energy,tempo,calm){
+ const text=String(track.name||'').toLowerCase();
+ const energetic=/dance|electro|rock|metal|upbeat|énergie|energy|club|drum|rap|hip.?hop/.test(text);
+ const calmTrack=/ambient|calm|relax|piano|sleep|médit|meditat|acoustic|soft|zen/.test(text);
+ const fast=/dance|techno|drum|rock|metal|club|fast|upbeat/.test(text);
+ const slow=/ambient|piano|acoustic|slow|sleep|relax|calm/.test(text);
+ let score=0;
+ score+= (energy>=55? (energetic?28:0) : (energetic?-18:8));
+ score+= (calm>=55? (calmTrack?28:0) : (calmTrack?-12:6));
+ score+= (tempo>=55? (fast?18:0) : (slow?18:0));
+ if(favorites.has(track.id)) score+=8;
+ return score;
+}
+function renderMixQueue(){
+ const box=$('mix-queue');box.replaceChildren();
+ if(!queue.length){box.textContent='Aucun morceau dans le mix pour le moment.';return;}
+ queue.forEach((id,index)=>{
+  const track=getTrack(id);if(!track)return;
+  const row=document.createElement('div');row.className='row';
+  const name=document.createElement('div');name.className='track-name';name.textContent=(index+1)+'. '+track.name;
+  const actions=document.createElement('div');actions.className='actions';
+  actions.append(makeButton('Monter',()=>{if(index>0){[queue[index-1],queue[index]]=[queue[index],queue[index-1]];renderMixQueue();}}));
+  actions.append(makeButton('Descendre',()=>{if(index<queue.length-1){[queue[index+1],queue[index]]=[queue[index],queue[index+1]];renderMixQueue();}}));
+  row.append(name,actions);box.append(row);
+ });
+}
+$('mix-generate').onclick=()=>{
+ const available=tracks.filter(track=>track.url||track.youtubeId);
+ if(!available.length){$('mix-status').textContent='Ajoutez d’abord des fichiers audio ou des titres depuis YouTube/Jamendo.';return;}
+ const energy=Number($('mix-energy').value),tempo=Number($('mix-tempo').value),calm=Number($('mix-calm').value);
+ const ordered=[...available].sort((a,b)=>mixScore(b,energy,tempo,calm)-mixScore(a,energy,tempo,calm));
+ queue=ordered.map(track=>track.id);position=-1;
+ renderMixQueue();$('mix-play').disabled=!queue.length;
+ $('mix-status').textContent=queue.length+' titre(s) sélectionné(s). Vous pouvez réorganiser la file avant l’écoute.';
+};
+$('mix-play').onclick=()=>{
+ if(!queue.length)return;
+ position=0;playQueueIndex(0);
+};
+function renderRadar(){
+ const box=$('radar-results');box.replaceChildren();
+ const counts=new Map();
+ tracks.forEach(track=>{const artist=artistOf(track);if(artist)counts.set(artist,(counts.get(artist)||0)+1);});
+ const artists=[...counts.entries()].sort((a,b)=>b[1]-a[1]);
+ if(!artists.length){box.textContent='Ajoutez des titres avec un nom d’artiste renseigné pour alimenter le radar.';return;}
+ let liked=[],dismissed=[];
+ try{liked=JSON.parse(localStorage.getItem('mem-radar-liked')||'[]');dismissed=JSON.parse(localStorage.getItem('mem-radar-dismissed')||'[]');}catch(error){}
+ artists.forEach(([artist,count])=>{
+  if(dismissed.includes(artist))return;
+  const row=document.createElement('div');row.className='row';
+  const info=document.createElement('div');info.className='track-name';
+  const strong=document.createElement('strong');strong.textContent=artist;
+  const note=document.createElement('p');note.className='small';note.textContent=count>1?'Présent dans '+count+' titres de votre bibliothèque.':'Repéré dans votre bibliothèque musicale.';
+  info.append(strong,note);
+  const actions=document.createElement('div');actions.className='actions';
+  const like=makeButton(liked.includes(artist)?'Aimé ♥':'J’aime',()=>{
+   if(!liked.includes(artist))liked.push(artist);localStorage.setItem('mem-radar-liked',JSON.stringify(liked));renderRadar();
+  });
+  like.setAttribute('aria-pressed',String(liked.includes(artist)));actions.append(like);
+  actions.append(makeButton('Pas pour moi',()=>{dismissed.push(artist);localStorage.setItem('mem-radar-dismissed',JSON.stringify(dismissed));renderRadar();}));
+  actions.append(makeButton('Explorer sur Jamendo',()=>{
+   view('discover');$('jamendo-query').value=artist;searchJamendo();
+  }));
+  row.append(info,actions);box.append(row);
+ });
+ if(!box.children.length)box.textContent='Toutes les suggestions ont été masquées. Relancez le radar après avoir ajouté de nouveaux titres.';
+}
+$('radar-refresh').onclick=renderRadar;
+
+let ambienceContext=null,ambienceSource=null,ambienceGain=null,ambienceFilter=null,ambienceLfo=null,ambienceTimerId=null;
+async function startAmbience(kind){
+ const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextClass){$('ambience-status').textContent='La génération audio n’est pas prise en charge par ce navigateur.';return;}
+ stopAmbience(false);
+ try{
+  ambienceContext=ambienceContext||new AudioContextClass();
+  await ambienceContext.resume();
+  const context=ambienceContext,sampleRate=context.sampleRate;
+  const buffer=context.createBuffer(1,sampleRate*3,sampleRate);
+  const data=buffer.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+  ambienceSource=context.createBufferSource();ambienceSource.buffer=buffer;ambienceSource.loop=true;
+  ambienceFilter=context.createBiquadFilter();ambienceGain=context.createGain();
+  const settings={rain:['lowpass',1800],waves:['lowpass',480],fire:['bandpass',720],wind:['lowpass',320]};
+  ambienceFilter.type=settings[kind][0];ambienceFilter.frequency.value=settings[kind][1];
+  ambienceGain.gain.value=Number($('ambience-volume').value)/100*.22;
+  ambienceSource.connect(ambienceFilter);ambienceFilter.connect(ambienceGain);ambienceGain.connect(context.destination);
+  if(kind==='waves'||kind==='wind'){
+   ambienceLfo=context.createOscillator();const depth=context.createGain();
+   ambienceLfo.frequency.value=kind==='waves'?.12:.035;depth.gain.value=kind==='waves'?.12:.045;
+   ambienceLfo.connect(depth);depth.connect(ambienceGain.gain);ambienceLfo.start();
+  }
+  ambienceSource.start();
+  document.querySelectorAll('[data-ambience]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.ambience===kind)));
+  $('ambience-status').textContent='Ambiance active : '+({rain:'pluie',waves:'vagues',fire:'feu de cheminée',wind:'vent'}[kind])+'.';
+  const minutes=Number($('ambience-timer').value);
+  if(ambienceTimerId)clearTimeout(ambienceTimerId);
+  if(minutes>0)ambienceTimerId=setTimeout(()=>fadeAmbience(),minutes*60000);
+ }catch(error){$('ambience-status').textContent='Impossible de lancer cette ambiance : '+error.message;}
+}
+function fadeAmbience(){
+ if(!ambienceContext||!ambienceGain)return;
+ const now=ambienceContext.currentTime;
+ ambienceGain.gain.cancelScheduledValues(now);
+ ambienceGain.gain.setValueAtTime(ambienceGain.gain.value,now);
+ ambienceGain.gain.linearRampToValueAtTime(0,now+8);
+ $('ambience-status').textContent='Fin du minuteur : extinction progressive…';
+ setTimeout(()=>stopAmbience(true),8200);
+}
+function stopAmbience(update=true){
+ if(ambienceTimerId){clearTimeout(ambienceTimerId);ambienceTimerId=null;}
+ try{if(ambienceSource){ambienceSource.stop();ambienceSource.disconnect();}}catch(error){}
+ try{if(ambienceLfo){ambienceLfo.stop();ambienceLfo.disconnect();}}catch(error){}
+ try{if(ambienceFilter)ambienceFilter.disconnect();if(ambienceGain)ambienceGain.disconnect();}catch(error){}
+ ambienceSource=null;ambienceLfo=null;ambienceFilter=null;ambienceGain=null;
+ document.querySelectorAll('[data-ambience]').forEach(button=>button.setAttribute('aria-pressed','false'));
+ if(update)$('ambience-status').textContent='Ambiance arrêtée.';
+}
+document.querySelectorAll('[data-ambience]').forEach(button=>button.onclick=()=>startAmbience(button.dataset.ambience));
+$('ambience-stop').onclick=()=>stopAmbience(true);
+$('ambience-volume').oninput=()=>{
+ if(ambienceGain&&ambienceContext)ambienceGain.gain.setTargetAtTime(Number($('ambience-volume').value)/100*.22,ambienceContext.currentTime,.08);
+};
+$('ambience-timer').onchange=()=>{
+ if(ambienceTimerId){clearTimeout(ambienceTimerId);ambienceTimerId=null;}
+ const minutes=Number($('ambience-timer').value);
+ if(minutes>0&&ambienceSource)ambienceTimerId=setTimeout(()=>fadeAmbience(),minutes*60000);
 };
 
 /* SOURCES MUSICALES EXTERNES */
