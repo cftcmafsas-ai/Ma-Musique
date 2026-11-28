@@ -935,6 +935,7 @@ function playTrack(track){
  }
  currentId = track.id;
  resetLyrics();
+ loadLyrics();
  $('now').textContent = track.name;
  audio.src = track.offlineUrl || track.url;
  audio.loop = repeat;
@@ -1429,7 +1430,7 @@ youtubePasswordInput.onkeydown = event => {
 };
 
 function playYouTube(track){
- currentId=track.id;resetLyrics();
+ currentId=track.id;resetLyrics();loadLyrics();
  audio.pause();
  $('youtube-player-container').hidden = false;
  $('youtube-playing-title').textContent = track.name;
