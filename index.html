@@ -46,59 +46,46 @@ h2{line-height:1.25}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .row{justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--line)}
 .track-name{flex:1;min-width:180px;overflow-wrap:anywhere}
-.entete{text-align:center}
+.entete{
+ position:relative;isolation:isolate;overflow:hidden;text-align:center;
+ padding:22px 18px 20px;border:1px solid #d8c9ef;border-radius:24px;
+ background-image:linear-gradient(120deg,rgba(255,255,255,.72),rgba(246,242,255,.62)),
+  url("https://raw.githubusercontent.com/cftcmafsas-ai/Guerisseur-dame/main/Ne%CC%81nuphar%2C%20gue%CC%81risseur%20de%20l%E2%80%99a%CC%82me.PNG");
+ background-size:cover;background-position:center 48%;
+ box-shadow:0 8px 28px rgba(111,82,160,.12)
+}
+.entete>*:not(.lotus-fountain){position:relative;z-index:1}
 .logo-r{
  height:64px;width:64px;border-radius:50%;object-fit:cover;
  border:1px solid var(--line);display:block;margin:0 auto 10px
 }
-
-.brand-mark{
- display:flex;align-items:center;justify-content:center;gap:18px;
- min-height:112px;margin:0 auto 8px
-}
-.brand-mark .logo-r{margin:0;flex:0 0 auto}
-.lotus-fountain{
- position:relative;width:112px;height:112px;display:grid;place-items:center;
- isolation:isolate;overflow:visible
-}
-.lotus-plant{
- display:block;width:100%;height:100%;object-fit:contain;position:relative;z-index:1;
- filter:drop-shadow(0 0 12px #a78bfa88);
- animation:lotus-breathe 4.5s ease-in-out infinite
-}
+.brand-mark{min-height:0;margin:0 auto 8px}
+.lotus-fountain{position:absolute;z-index:0;inset:0;pointer-events:none;overflow:hidden}
 .rising-petal{
- position:absolute;z-index:2;left:50%;bottom:23px;width:10px;height:17px;
+ position:absolute;left:50%;bottom:12px;width:10px;height:17px;
  border-radius:90% 10% 85% 15%;opacity:0;
- background:linear-gradient(155deg,#fff1fb 0%,#ec8abd 48%,#a78bfa 100%);
- box-shadow:0 0 9px #ec8abd99;
- transform-origin:center bottom;
- animation:petal-rise 3.8s ease-out infinite
+ background:linear-gradient(155deg,#fff 0%,#f3a5d0 48%,#a78bfa 100%);
+ box-shadow:0 0 12px #ec8abdcc,0 0 22px #a78bfa88;
+ transform-origin:center bottom;animation:petal-rise 3.8s ease-out infinite
 }
-.petal-one{--drift:-34px;--turn:-42deg;animation-delay:0s}
-.petal-two{--drift:27px;--turn:38deg;animation-delay:.65s}
-.petal-three{--drift:-17px;--turn:22deg;animation-delay:1.3s}
-.petal-four{--drift:39px;--turn:-32deg;animation-delay:1.95s}
-.petal-five{--drift:-45px;--turn:48deg;animation-delay:2.6s}
-.petal-six{--drift:8px;--turn:-18deg;animation-delay:3.25s}
+.petal-one{--drift:-54px;--turn:-42deg;animation-delay:0s}
+.petal-two{--drift:42px;--turn:38deg;animation-delay:.65s}
+.petal-three{--drift:-27px;--turn:22deg;animation-delay:1.3s}
+.petal-four{--drift:58px;--turn:-32deg;animation-delay:1.95s}
+.petal-five{--drift:-68px;--turn:48deg;animation-delay:2.6s}
+.petal-six{--drift:12px;--turn:-18deg;animation-delay:3.25s}
 @keyframes petal-rise{
  0%{opacity:0;transform:translate(0,0) rotate(0) scale(.55)}
  14%{opacity:.95}
  72%{opacity:.85}
- 100%{opacity:0;transform:translate(var(--drift),-88px) rotate(var(--turn)) scale(1.05)}
-}
-@keyframes lotus-breathe{
- 0%,100%{transform:translateY(0) scale(1)}
- 50%{transform:translateY(-3px) scale(1.025)}
+ 100%{opacity:0;transform:translate(var(--drift),-112px) rotate(var(--turn)) scale(1.05)}
 }
 @media(max-width:420px){
- .brand-mark{gap:12px;min-height:96px}
+ .entete{padding:18px 12px 16px;border-radius:20px;background-position:center}
  .brand-mark .logo-r{width:58px;height:58px}
- .lotus-fountain{width:96px;height:96px}
 }
-@media(prefers-reduced-motion:reduce){
- .lotus-plant,.rising-petal{animation:none}
- .rising-petal{display:none}
-}
+@media(prefers-reduced-motion:reduce){.rising-petal{animation:none;display:none}}
+
 dialog{
  border:1px solid var(--line);border-radius:20px;background:var(--panel);
  color:var(--text);padding:20px;box-shadow:0 8px 30px #0003;
@@ -227,19 +214,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 <body>
 <main>
 <header class="entete">
- <div class="brand-mark">
-  <img class="logo-r" src="Logos%20Rodolphe%20Torres%20Tirado.jpeg" alt="Logo R de Rodolphe">
-  <div class="lotus-fountain" role="img" aria-label="Nénuphar de Guérisseur de l’Âme avec des pétales qui s’élèvent">
-   <img class="lotus-plant" src="https://raw.githubusercontent.com/cftcmafsas-ai/Guerisseur-dame/main/Ne%CC%81nuphar%2C%20gue%CC%81risseur%20de%20l%E2%80%99a%CC%82me.PNG" alt="Nénuphar Guérisseur de l’Âme">
-   <span class="rising-petal petal-one" aria-hidden="true"></span>
-   <span class="rising-petal petal-two" aria-hidden="true"></span>
-   <span class="rising-petal petal-three" aria-hidden="true"></span>
-   <span class="rising-petal petal-four" aria-hidden="true"></span>
-   <span class="rising-petal petal-five" aria-hidden="true"></span>
-   <span class="rising-petal petal-six" aria-hidden="true"></span>
+ <div class="lotus-fountain" aria-hidden="true">
+   <span class="rising-petal petal-one"></span>
+   <span class="rising-petal petal-two"></span>
+   <span class="rising-petal petal-three"></span>
+   <span class="rising-petal petal-four"></span>
+   <span class="rising-petal petal-five"></span>
+   <span class="rising-petal petal-six"></span>
   </div>
- </div>
- <h2 style="margin:6px 0 2px" data-i18n="brand">Mon Espace Musique</h2>
+  <div class="brand-mark">
+   <img class="logo-r" src="Logos%20Rodolphe%20Torres%20Tirado.jpeg" alt="Logo R de Rodolphe">
+  </div>
+  <h2 style="margin:6px 0 2px" data-i18n="brand">Mon Espace Musique</h2>
  <p class="small" style="margin:0" data-i18n="tagline">Votre bibliothèque. Votre rythme.</p>
  <div class="language-control"><label for="language-select" data-i18n="languageLabel">Langue</label>
  <select id="language-select" aria-label="Choisir la langue">
