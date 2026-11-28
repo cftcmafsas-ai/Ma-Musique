@@ -556,6 +556,87 @@ let timer = null;
 let nextLocalId = 1;
 
 const say = message => $('status').textContent = message;
+
+/* Sauvegarde durable de la bibliothèque, des favoris et des titres hors connexion. */
+const DB_NAME = 'mon-espace-musique-data';
+const DB_STORE = 'app';
+let saveTimer = null;
+function openMusicDB(){
+ return new Promise((resolve,reject) => {
+  if(!('indexedDB' in window)){reject(new Error('Stockage local indisponible'));return;}
+  const request = indexedDB.open(DB_NAME,1);
+  request.onupgradeneeded = () => {
+   if(!request.result.objectStoreNames.contains(DB_STORE)) request.result.createObjectStore(DB_STORE);
+  };
+  request.onsuccess = () => resolve(request.result);
+  request.onerror = () => reject(request.error || new Error('Ouverture du stockage impossible'));
+ });
+}
+async function saveMusicState(){
+ let db;
+ try{
+  db = await openMusicDB();
+  const savedTracks = tracks.map(track => ({
+   id:track.id,name:track.name,artist:track.artist,url:track.file ? '' : track.url,
+   remote:!!track.remote,youtubeId:track.youtubeId || null,jamendo:!!track.jamendo,
+   downloadAllowed:!!track.downloadAllowed,downloadUrl:track.downloadUrl || '',
+   filename:track.filename || '',pageUrl:track.pageUrl || '',
+   fileBlob:track.file || null,fileName:track.file ? track.file.name : '',
+   fileType:track.file ? track.file.type : '',offlineBlob:track.offlineBlob || null
+  }));
+  await new Promise((resolve,reject) => {
+   const tx = db.transaction(DB_STORE,'readwrite');
+   tx.objectStore(DB_STORE).put({
+    tracks:savedTracks,favorites:[...favorites],playlist,
+    offlineJamendo:offlineJamendo.map(track => track.id)
+   },'main');
+   tx.oncomplete = resolve;
+   tx.onerror = () => reject(tx.error || new Error('Sauvegarde impossible'));
+   tx.onabort = () => reject(tx.error || new Error('Sauvegarde interrompue'));
+  });
+ }catch(error){
+  console.warn('Sauvegarde de la bibliothèque impossible',error);
+  say('Attention : la sauvegarde sur cet appareil a échoué. Vérifiez son espace disponible.');
+ }finally{ if(db) db.close(); }
+}
+function scheduleMusicSave(){
+ clearTimeout(saveTimer);
+ saveTimer = setTimeout(saveMusicState,300);
+}
+async function restoreMusicState(){
+ let db;
+ try{
+  db = await openMusicDB();
+  const saved = await new Promise((resolve,reject) => {
+   const tx = db.transaction(DB_STORE,'readonly');
+   const request = tx.objectStore(DB_STORE).get('main');
+   request.onsuccess = () => resolve(request.result || null);
+   request.onerror = () => reject(request.error);
+  });
+  if(!saved) return;
+  tracks = (saved.tracks || []).map(item => {
+   const track = {...item};
+   delete track.fileBlob; delete track.fileName; delete track.fileType; delete track.offlineBlob;
+   if(item.fileBlob){
+    track.file = new File([item.fileBlob],item.fileName || item.name,{
+     type:item.fileType || item.fileBlob.type || 'audio/mpeg'
+    });
+    track.url = URL.createObjectURL(track.file);
+   }
+   if(item.offlineBlob){
+    track.offlineBlob = item.offlineBlob;
+    track.offlineUrl = URL.createObjectURL(item.offlineBlob);
+   }
+   return track;
+  });
+  favorites = new Set(saved.favorites || []);
+  playlist = (saved.playlist || []).filter(id => tracks.some(track => track.id === id));
+  offlineJamendo = (saved.offlineJamendo || []).map(id => tracks.find(track => track.id === id)).filter(Boolean);
+ }catch(error){
+  console.warn('Restauration de la bibliothèque impossible',error);
+  say('La bibliothèque précédente n’a pas pu être restaurée sur cet appareil.');
+ }finally{ if(db) db.close(); }
+}
 const youtubeStoreKey = 'mon-espace-musique-youtube-key';
 const jamendoStoreKey = 'mon-espace-musique-jamendo-id';
 
@@ -684,7 +765,7 @@ function playTrack(track){
  }
  currentId = track.id;
  $('now').textContent = track.name;
- audio.src = track.url;
+ audio.src = track.offlineUrl || track.url;
  audio.loop = repeat;
  openPlayer();
  render();
@@ -755,13 +836,9 @@ function list(targetId,items,kind){
   }
 
   if(track.downloadAllowed === true && track.downloadUrl){
-   actions.append(makeButton('⬇ Télécharger pour hors connexion',() => {
-    downloadTrack(track);
-    if(!offlineJamendo.some(item => item.id === track.id)){
-     offlineJamendo.push(track);
-    }
-    renderOffline();
-   }));
+   const cacheButton = makeButton(track.offlineUrl ? 'Disponible hors connexion' : 'Conserver hors connexion',() => cacheJamendoTrack(track));
+   cacheButton.disabled = !!track.offlineUrl;
+   actions.append(cacheButton,makeButton('⬇ Télécharger le fichier',() => downloadTrack(track)));
   }
 
   row.append(name,actions);
@@ -781,7 +858,6 @@ function renderOffline(){
  const personal = tracks.filter(track => track.file);
  const personalBox = $('offline-personal');
  personalBox.replaceChildren();
-
  if(!personal.length){
   personalBox.textContent = 'Aucun fichier personnel ajouté.';
  }else{
@@ -802,11 +878,10 @@ function renderOffline(){
    personalBox.append(row);
   });
  }
-
  const jamendoBox = $('offline-jamendo');
  jamendoBox.replaceChildren();
  if(!offlineJamendo.length){
-  jamendoBox.textContent = 'Aucun titre Jamendo téléchargé depuis cette page.';
+  jamendoBox.textContent = 'Aucun titre Jamendo conservé hors connexion.';
  }else{
   offlineJamendo.forEach(track => {
    const row = document.createElement('div');
@@ -815,11 +890,23 @@ function renderOffline(){
    name.textContent = track.name;
    const actions = document.createElement('div');
    actions.className = 'actions';
-   actions.append(makeButton('Télécharger à nouveau',() => downloadTrack(track)));
+   if(track.offlineUrl) actions.append(makeButton('▶ Écouter hors connexion',() => {
+    queue=[track.id]; position=0; playTrack(track);
+   }));
+   if(track.downloadUrl) actions.append(makeButton('Télécharger sur l’appareil',() => downloadTrack(track)));
+   actions.append(makeButton('Retirer du hors connexion',() => {
+    if(track.offlineUrl) URL.revokeObjectURL(track.offlineUrl);
+    track.offlineUrl=null;
+    track.offlineBlob=null;
+    offlineJamendo=offlineJamendo.filter(item => item.id !== track.id);
+    render();
+    say('Titre retiré du stockage hors connexion.');
+   }));
    row.append(name,actions);
    jamendoBox.append(row);
   });
  }
+ scheduleMusicSave();
 }
 
 function render(){
@@ -1238,6 +1325,32 @@ jamendoPasswordInput.onkeydown = event => {
  }
 };
 
+async function cacheJamendoTrack(track){
+ if(!track || track.downloadAllowed !== true || !track.downloadUrl){
+  say('Le téléchargement hors connexion n’est pas autorisé pour ce titre.');
+  return;
+ }
+ say('Récupération du fichier Jamendo pour le stockage hors connexion…');
+ try{
+  const response = await fetch(track.downloadUrl);
+  if(!response.ok) throw new Error('Jamendo a répondu avec le code '+response.status+'.');
+  const blob = await response.blob();
+  if(!blob.size) throw new Error('Le fichier audio reçu est vide.');
+  if(!blob.type.startsWith('audio/') && !/\.mp3(?:$|\?)/i.test(track.downloadUrl)){
+   throw new Error('La réponse reçue ne semble pas être un fichier audio.');
+  }
+  if(track.offlineUrl) URL.revokeObjectURL(track.offlineUrl);
+  track.offlineBlob = blob;
+  track.offlineUrl = URL.createObjectURL(blob);
+  if(!offlineJamendo.some(item => item.id === track.id)) offlineJamendo.push(track);
+  await saveMusicState();
+  render();
+  say('Titre enregistré sur cet appareil. Il est disponible hors connexion.');
+ }catch(error){
+  say('Impossible de conserver ce titre hors connexion : '+(error.message || 'accès refusé ou CORS non autorisé.')+' Vous pouvez toujours utiliser « Télécharger le fichier ».');
+ }
+}
+
 function renderJamendoResults(items){
  const box = $('jamendo-results');
  box.replaceChildren();
@@ -1516,9 +1629,45 @@ window.addEventListener('pagehide',event => {
 });
 
 applyTheme();
-render();
-view('home');
+restoreMusicState().finally(() => {
+ render();
+ view('home');
+});
 })();
 </script>
+
+<script>
+/* Commandes multimédias système : écran verrouillé, casque et notifications. */
+(() => {
+ const audio = document.getElementById('audio');
+ const title = document.getElementById('now');
+ if(!audio || !('mediaSession' in navigator)) return;
+ const session = navigator.mediaSession;
+ const update = () => {
+  const name = title?.textContent?.trim() || 'Mon Espace Musique';
+  if('MediaMetadata' in window){
+   session.metadata = new MediaMetadata({title:name,artist:'Mon Espace Musique',album:'Bibliothèque personnelle'});
+  }
+  session.playbackState = audio.paused ? 'paused' : 'playing';
+ };
+ audio.addEventListener('play',update);
+ audio.addEventListener('pause',update);
+ audio.addEventListener('ended',update);
+ audio.addEventListener('loadedmetadata',update);
+ const action = (name,handler) => { try{session.setActionHandler(name,handler);}catch(error){} };
+ action('play',() => audio.play().catch(() => {}));
+ action('pause',() => audio.pause());
+ action('stop',() => {audio.pause();audio.currentTime=0;});
+ action('seekbackward',details => {audio.currentTime=Math.max(0,audio.currentTime-(details.seekOffset||10));});
+ action('seekforward',details => {audio.currentTime=Math.min(audio.duration||Infinity,audio.currentTime+(details.seekOffset||10));});
+ action('seekto',details => {if(Number.isFinite(details.seekTime)) audio.currentTime=details.seekTime;});
+ action('previoustrack',() => document.getElementById('prev')?.click());
+ action('nexttrack',() => document.getElementById('next')?.click());
+ update();
+ const observer = new MutationObserver(update);
+ if(title) observer.observe(title,{childList:true,characterData:true,subtree:true});
+})();
+</script>
+
 </body>
 </html>
