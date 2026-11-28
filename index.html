@@ -114,10 +114,10 @@ button:hover,.link:hover{transform:translateY(-2px);box-shadow:0 8px 22px #695af
 .hero:before{width:300px;height:300px;right:-110px;top:-170px;background:#d879b533;filter:blur(12px)}.hero:after{width:220px;height:220px;left:-120px;bottom:-150px;background:#168bff22;filter:blur(12px)}
 .hero p,.hero h1,.hero .actions{position:relative;z-index:1}.hero>p:first-of-type{color:#f0a5d0;font-weight:800;letter-spacing:.22em;font-size:12px}
 .hero h1{color:#fff;text-shadow:0 4px 24px #8e6dff55}.hero>p:not(:first-of-type){color:#d7dcff}
-.hero-visual{width:124px;height:104px;margin:0 auto 10px;display:grid;place-items:center;color:#c6b7ff;filter:drop-shadow(0 0 16px #9574ff99);animation:headphone-float 3.8s ease-in-out infinite}
-.hero-visual svg{width:100%;height:100%;overflow:visible}.hero-visual .earcup{transform-origin:center;animation:earcup-pulse 2.8s ease-in-out infinite}
-@keyframes headphone-float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
-@keyframes earcup-pulse{0%,100%{filter:drop-shadow(0 0 2px #b69cff)}50%{filter:drop-shadow(0 0 10px #78aaff)}}
+.hero-visual{width:124px;height:104px;margin:0 auto 10px;display:grid;place-items:center;color:#c6b7ff;filter:drop-shadow(0 0 16px #9574ff99);animation:headphone-float 2.2s ease-in-out infinite;will-change:transform}
+.hero-visual svg{width:100%;height:100%;overflow:visible}.hero-visual .earcup{transform-origin:center;animation:earcup-pulse 1.7s ease-in-out infinite}
+@keyframes headphone-float{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-14px) rotate(5deg)}}
+@keyframes earcup-pulse{0%,100%{filter:drop-shadow(0 0 3px #b69cff)}50%{filter:drop-shadow(0 0 13px #78aaff)}}
 h2{color:#f2efff}.card,.empty,.source-block{background:linear-gradient(145deg,#191d3d,#121831);border-color:#363d6c;color:#f3f1ff;box-shadow:0 10px 28px #02051555}
 .card p,.source-block p{color:#c5c9e6}.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .home-card{display:flex;flex-direction:column;min-height:205px;position:relative;overflow:hidden}
