@@ -369,6 +369,112 @@ main{position:relative;z-index:1}
 .home-only[hidden]{display:none!important}
 @media(max-width:600px){.entete{min-height:350px!important;padding-top:92px!important}.entete .brand-line{top:12px!important;gap:9px!important}.entete .header-title{font-size:clamp(19px,5vw,27px)!important}.entete .logo-r{width:50px!important;height:50px!important;min-width:50px!important;flex-basis:50px!important}.entete .celestial-gate{height:225px!important;width:245px!important}}
 
+
+/* Réglages célestes : présentation douce, violette et arrondie */
+#settings-dialog .celestial-settings{
+ margin:18px 0;
+ padding:14px;
+ border:1px solid #7565b7;
+ border-radius:22px;
+ background:linear-gradient(145deg,#28245b,#18365d 58%,#24275a);
+ box-shadow:inset 0 1px 0 #b9a7ff33,0 8px 22px #080d2c66;
+}
+#settings-dialog .celestial-settings legend{
+ padding:0 9px;
+ color:#e4dcff;
+ font-weight:700;
+}
+#settings-dialog .celestial-option{
+ display:flex;
+ flex-direction:row;
+ align-items:center;
+ justify-content:space-between;
+ gap:14px;
+ min-height:54px;
+ margin:7px 0;
+ padding:10px 13px;
+ border:1px solid #7770b7;
+ border-radius:18px;
+ background:linear-gradient(110deg,#34306f,#244a78);
+ color:#f8f5ff;
+ cursor:pointer;
+ box-shadow:inset 0 1px 0 #ffffff12;
+}
+#settings-dialog .celestial-option span{
+ flex:1;
+ text-align:right;
+ line-height:1.35;
+}
+#settings-dialog .celestial-option input[type=checkbox]{
+ appearance:none;
+ -webkit-appearance:none;
+ flex:0 0 48px;
+ width:48px;
+ height:28px;
+ min-height:28px;
+ margin:0;
+ padding:0;
+ border:1px solid #aaa0e8;
+ border-radius:999px;
+ background:#171d49;
+ position:relative;
+ cursor:pointer;
+ transition:background .2s ease,border-color .2s ease;
+}
+#settings-dialog .celestial-option input[type=checkbox]::before{
+ content:"";
+ position:absolute;
+ width:20px;
+ height:20px;
+ top:3px;
+ left:3px;
+ border-radius:50%;
+ background:#eeeaff;
+ box-shadow:0 1px 5px #05091e99;
+ transition:transform .2s ease;
+}
+#settings-dialog .celestial-option input[type=checkbox]:checked{
+ background:linear-gradient(110deg,#7860dc,#438fe7);
+ border-color:#b9a7ff;
+}
+#settings-dialog .celestial-option input[type=checkbox]:checked::before{
+ transform:translateX(20px);
+ background:#fff;
+}
+#settings-dialog .celestial-intensity{
+ display:grid;
+ gap:8px;
+ margin:12px 2px 16px;
+ color:#e4dcff;
+ font-weight:600;
+}
+#settings-dialog .celestial-intensity input[type=range]{
+ width:100%;
+ accent-color:#8e7bff;
+ background:linear-gradient(90deg,#5145a7,#398bdc);
+ border:1px solid #7565b7;
+ border-radius:999px;
+}
+#settings-dialog #celestial-reset,
+#settings-dialog button{
+ border-radius:999px;
+}
+#settings-dialog #celestial-reset{
+ width:100%;
+ border:1px solid #9385d9;
+ background:linear-gradient(110deg,#5143a4,#315f9b);
+ color:#fff;
+ font-weight:650;
+ box-shadow:0 5px 16px #080d2c66;
+}
+#settings-dialog #celestial-reset:hover{
+ background:linear-gradient(110deg,#6958c2,#3977b8);
+}
+@media(max-width:440px){
+ #settings-dialog .celestial-option{min-height:52px;padding:9px 11px;gap:10px}
+ #settings-dialog .celestial-option span{font-size:14px}
+}
+
 </style>
 </head>
 <body>
@@ -472,12 +578,24 @@ main{position:relative;z-index:1}
   <p class="small">Les réglages techniques et la clé API sont réservés au propriétaire.</p>
   <button id="youtube-admin-open" class="primary" type="button">Paramètres administrateur</button>
  </fieldset>
- <fieldset>
+ <fieldset class="celestial-settings">
   <legend>Ambiance céleste</legend>
-  <label class="field"><span><input id="stars-enabled" type="checkbox" checked> Afficher les étoiles et points lumineux</span></label>
-  <label class="field"><span><input id="stars-twinkle" type="checkbox" checked> Faire scintiller les étoiles</span></label>
-  <label class="field"><span><input id="gate-enabled" type="checkbox" checked> Afficher la porte lumineuse</span></label>
-  <label class="field">Intensité lumineuse <input id="celestial-intensity" type="range" min="0" max="100" value="75"></label>
+  <label class="celestial-option" for="stars-enabled">
+   <input id="stars-enabled" type="checkbox" checked>
+   <span>Afficher les étoiles et points lumineux</span>
+  </label>
+  <label class="celestial-option" for="stars-twinkle">
+   <input id="stars-twinkle" type="checkbox" checked>
+   <span>Faire scintiller les étoiles</span>
+  </label>
+  <label class="celestial-option" for="gate-enabled">
+   <input id="gate-enabled" type="checkbox" checked>
+   <span>Afficher la porte lumineuse</span>
+  </label>
+  <label class="celestial-intensity">
+   <span>Intensité lumineuse</span>
+   <input id="celestial-intensity" type="range" min="0" max="100" value="75">
+  </label>
   <button id="celestial-reset" type="button">Réinitialiser l’ambiance céleste</button>
  </fieldset>
 </dialog>
