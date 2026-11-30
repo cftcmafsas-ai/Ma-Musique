@@ -2404,8 +2404,6 @@ centralReady.then(()=>{
   if(['clair','sombre'].includes(cp.appearance.mode))prefs.mode=cp.appearance.mode;
   original=cp.appearance.original===true;applyTheme();
  }
- if(Array.isArray(cp.radar_liked))liked=cp.radar_liked.slice();
- if(Array.isArray(cp.radar_dismissed))dismissed=cp.radar_dismissed.slice();
  applyCelestialPrefs();renderRadar();
 }).catch(error=>console.warn('Préférences centrales indisponibles',error));
 restoreMusicState().finally(() => {
