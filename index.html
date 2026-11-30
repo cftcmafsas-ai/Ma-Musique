@@ -933,9 +933,9 @@ function applyLanguage(code){
   const value=translations[lang][el.dataset.i18n];
   if(value!==undefined) el.innerHTML=value;
  });
- try{localStorage.setItem('mem-language',lang);}catch(error){}
+ window.MEM_SAVE_PREFERENCE?.('language',lang).catch(error=>console.warn('Langue non synchronisée dans Mon Univers',error));
 }
-let savedLanguage='fr';try{savedLanguage=localStorage.getItem('mem-language')||'fr';}catch(error){}
+let savedLanguage='fr';
 languageSelect.value=translations[savedLanguage]?savedLanguage:'fr';
 languageSelect.addEventListener('change',()=>applyLanguage(languageSelect.value));
 applyLanguage(languageSelect.value);
@@ -1668,10 +1668,7 @@ audio.addEventListener('timeupdate',()=>renderLyricsAt(audio.currentTime||0));
 audio.addEventListener('loadedmetadata',()=>{if(lyricLines.length)renderLyricsAt(audio.currentTime||0);});
 
 /* YOUTUBE : recherche API et lecteur intégré officiel */
-function getYoutubeKey(){
- try{return localStorage.getItem(youtubeStoreKey) || '';}
- catch(error){return '';}
-}
+function getYoutubeKey(){return String(window.MEM_CENTRAL_PREFS?.youtube_api_key||'');}
 const youtubePasswordDialog = $('youtube-password-dialog');
 const youtubePasswordInput = $('youtube-edit-password');
 const youtubePasswordStatus = $('youtube-password-status');
@@ -1702,15 +1699,15 @@ $('youtube-password-confirm').onclick = async () => {
  }catch(error){youtubePasswordStatus.textContent='Impossible de vérifier le mot de passe. Réessayez.';}
 };
 youtubePasswordInput.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();$('youtube-password-confirm').click();}};
-$('youtube-admin-save').onclick=()=>{
+$('youtube-admin-save').onclick=async()=>{
  const key=youtubeAdminKeyInput.value.trim();
  if(!key){$('youtube-admin-status').textContent='Collez la clé API avant de l’enregistrer.';return;}
- try{localStorage.setItem(youtubeStoreKey,key);$('youtube-admin-status').textContent='Clé API enregistrée dans les paramètres propriétaire de cet appareil.';}
- catch(error){$('youtube-admin-status').textContent='Le navigateur ne permet pas de conserver cette clé.';}
+ try{await window.MEM_SAVE_PREFERENCE('youtube_api_key',key);$('youtube-admin-status').textContent='Clé API enregistrée dans Mon Univers.';}
+ catch(error){$('youtube-admin-status').textContent='Enregistrement central impossible : '+(error.message||'réessayez.');}
 };
-$('youtube-admin-clear').onclick=()=>{
- try{localStorage.removeItem(youtubeStoreKey);youtubeAdminKeyInput.value='';$('youtube-admin-status').textContent='Clé API effacée de cet appareil.';}
- catch(error){$('youtube-admin-status').textContent='Impossible de supprimer la clé.';}
+$('youtube-admin-clear').onclick=async()=>{
+ try{await window.MEM_SAVE_PREFERENCE('youtube_api_key','');youtubeAdminKeyInput.value='';$('youtube-admin-status').textContent='Clé API effacée de Mon Univers.';}
+ catch(error){$('youtube-admin-status').textContent='Suppression centrale impossible : '+(error.message||'réessayez.');}
 };
 
 function playYouTube(track){
@@ -1855,10 +1852,7 @@ $('youtube-query').onkeydown = event => {
 };
 
 /* JAMENDO : écoute MP3 et contrôle strict du droit de téléchargement */
-function getJamendoKey(){
- try{return localStorage.getItem(jamendoStoreKey) || '';}
- catch(error){return '';}
-}
+function getJamendoKey(){return String(window.MEM_CENTRAL_PREFS?.jamendo_client_id||'');}
 const jamendoKeyInput = $('jamendo-key');
 const jamendoSaveButton = $('jamendo-save');
 const jamendoEditButton = $('jamendo-edit');
@@ -1883,17 +1877,17 @@ if(savedJamendoKey){
  lockJamendoKey();
 }
 
-jamendoSaveButton.onclick = () => {
+jamendoSaveButton.onclick = async () => {
  const key = jamendoKeyInput.value.trim();
  if(!key){
   $('jamendo-status').textContent = 'Collez votre Client ID Jamendo avant de l’enregistrer.';
   return;
  }
  try{
-  localStorage.setItem(jamendoStoreKey,key);
+  await window.MEM_SAVE_PREFERENCE('jamendo_client_id',key);
   jamendoKeyInput.value = key;
   lockJamendoKey();
-  $('jamendo-status').textContent = 'Client ID enregistré et verrouillé dans ce navigateur.';
+  $('jamendo-status').textContent = 'Client ID enregistré dans Mon Univers et verrouillé.';
  }catch(error){
   $('jamendo-status').textContent = 'Impossible d’enregistrer le Client ID dans ce navigateur.';
  }
@@ -2156,8 +2150,7 @@ function renderRadar(){
  tracks.forEach(track=>{const artist=artistOf(track);if(artist)counts.set(artist,(counts.get(artist)||0)+1);});
  const artists=[...counts.entries()].sort((a,b)=>b[1]-a[1]);
  if(!artists.length){box.textContent='Ajoutez des titres avec un nom d’artiste renseigné pour alimenter le radar.';return;}
- let liked=[],dismissed=[];
- try{liked=JSON.parse(localStorage.getItem('mem-radar-liked')||'[]');dismissed=JSON.parse(localStorage.getItem('mem-radar-dismissed')||'[]');}catch(error){}
+ let liked=Array.isArray(window.MEM_CENTRAL_PREFS?.radar_liked)?window.MEM_CENTRAL_PREFS.radar_liked:[],dismissed=Array.isArray(window.MEM_CENTRAL_PREFS?.radar_dismissed)?window.MEM_CENTRAL_PREFS.radar_dismissed:[];
  artists.forEach(([artist,count])=>{
   if(dismissed.includes(artist))return;
   const row=document.createElement('div');row.className='row';
@@ -2167,10 +2160,10 @@ function renderRadar(){
   info.append(strong,note);
   const actions=document.createElement('div');actions.className='actions';
   const like=makeButton(liked.includes(artist)?'Aimé ♥':'J’aime',()=>{
-   if(!liked.includes(artist))liked.push(artist);localStorage.setItem('mem-radar-liked',JSON.stringify(liked));renderRadar();
+   if(!liked.includes(artist))liked.push(artist);window.MEM_SAVE_PREFERENCE?.('radar_liked',liked).catch(error=>say('Préférence non enregistrée dans Mon Univers : '+error.message));renderRadar();
   });
   like.setAttribute('aria-pressed',String(liked.includes(artist)));actions.append(like);
-  actions.append(makeButton('Pas pour moi',()=>{dismissed.push(artist);localStorage.setItem('mem-radar-dismissed',JSON.stringify(dismissed));renderRadar();}));
+  actions.append(makeButton('Pas pour moi',()=>{dismissed.push(artist);window.MEM_SAVE_PREFERENCE?.('radar_dismissed',dismissed).catch(error=>say('Préférence non enregistrée dans Mon Univers : '+error.message));renderRadar();}));
   actions.append(makeButton('Explorer sur Jamendo',()=>{
    view('discover');$('jamendo-query').value=artist;searchJamendo();
   }));
@@ -2331,9 +2324,7 @@ function applyTheme(){
 }
 
 function saveTheme(){
- try{
-  localStorage.setItem(themeKey,JSON.stringify(Object.assign({},prefs,{original:original})));
- }catch(error){}
+ window.MEM_SAVE_PREFERENCE?.('appearance',{...prefs,original}).catch(error=>say('Apparence non enregistrée dans Mon Univers : '+error.message));
 }
 
 themes.forEach(([name,color]) => {
@@ -2367,15 +2358,12 @@ $('mode-dark').onclick = () => {
  saveTheme();
 };
 
-try{
- const saved = JSON.parse(localStorage.getItem(themeKey) || 'null');
- if(saved){
-  if(themes.some(theme => theme[1] === saved.couleur)) prefs.couleur = saved.couleur;
-  if(['clair','sombre'].includes(saved.mode)) prefs.mode = saved.mode;
-  original = saved.original === true &&
-   prefs.couleur === '#c5b4f3' && prefs.mode === 'clair';
- }
-}catch(error){}
+const savedAppearance=window.MEM_CENTRAL_PREFS?.appearance;
+if(savedAppearance&&typeof savedAppearance==='object'){
+ if(themes.some(theme=>theme[1]===savedAppearance.couleur))prefs.couleur=savedAppearance.couleur;
+ if(['clair','sombre'].includes(savedAppearance.mode))prefs.mode=savedAppearance.mode;
+ original=savedAppearance.original===true;
+}
 
 window.addEventListener('pagehide',event => {
  if(!event.persisted){
@@ -2388,7 +2376,7 @@ window.addEventListener('pagehide',event => {
 const celestialPrefsKey='mon-espace-musique-celestial-v1';
 function applyCelestialPrefs(){
  let prefs={stars:true,twinkle:true,gate:true,intensity:75};
- try{prefs=Object.assign(prefs,JSON.parse(localStorage.getItem(celestialPrefsKey)||'{}'));}catch(error){}
+ prefs=Object.assign(prefs,window.MEM_CENTRAL_PREFS?.celestial||{});
  document.body.classList.toggle('no-stars',!prefs.stars);
  document.body.classList.toggle('stars-still',!!prefs.stars&&!prefs.twinkle);
  document.body.classList.toggle('no-gate',!prefs.gate);
@@ -2400,14 +2388,26 @@ function applyCelestialPrefs(){
 }
 function saveCelestialPrefs(){
  const prefs={stars:$('stars-enabled').checked,twinkle:$('stars-twinkle').checked,gate:$('gate-enabled').checked,intensity:Number($('celestial-intensity').value)};
- try{localStorage.setItem(celestialPrefsKey,JSON.stringify(prefs));}catch(error){}
+ window.MEM_SAVE_PREFERENCE?.('celestial',prefs).catch(error=>say('Réglages célestes non enregistrés dans Mon Univers : '+error.message));
  applyCelestialPrefs();
 }
 ['stars-enabled','stars-twinkle','gate-enabled','celestial-intensity'].forEach(id=>$(id).addEventListener('input',saveCelestialPrefs));
-$('celestial-reset').onclick=()=>{try{localStorage.removeItem(celestialPrefsKey);}catch(error){}applyCelestialPrefs();};
+$('celestial-reset').onclick=()=>{window.MEM_SAVE_PREFERENCE?.('celestial',{stars:true,twinkle:true,gate:true,intensity:75}).catch(error=>say('Réinitialisation non enregistrée : '+error.message));applyCelestialPrefs();};
 applyCelestialPrefs();
 
 applyTheme();
+centralReady.then(()=>{
+ const cp=window.MEM_CENTRAL_PREFS||{};
+ if(translations[cp.language]){languageSelect.value=cp.language;applyLanguage(cp.language);}
+ if(cp.appearance&&typeof cp.appearance==='object'){
+  if(themes.some(theme=>theme[1]===cp.appearance.couleur))prefs.couleur=cp.appearance.couleur;
+  if(['clair','sombre'].includes(cp.appearance.mode))prefs.mode=cp.appearance.mode;
+  original=cp.appearance.original===true;applyTheme();
+ }
+ if(Array.isArray(cp.radar_liked))liked=cp.radar_liked.slice();
+ if(Array.isArray(cp.radar_dismissed))dismissed=cp.radar_dismissed.slice();
+ applyCelestialPrefs();renderRadar();
+}).catch(error=>console.warn('Préférences centrales indisponibles',error));
 restoreMusicState().finally(() => {
  render();
  view('home');
