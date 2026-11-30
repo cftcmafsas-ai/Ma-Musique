@@ -23,6 +23,23 @@ async function check(){
    window.MEM_CENTRAL_PREFS[key]=value;
    return true;
   };
+  const legacyPrefs=[
+   ['mem-language','language','text'],
+   ['mon-espace-musique-youtube-key','youtube_api_key','text'],
+   ['mon-espace-musique-jamendo-id','jamendo_client_id','text'],
+   ['mem-radar-liked','radar_liked','json'],
+   ['mem-radar-dismissed','radar_dismissed','json'],
+   ['mem-maquette-theme-v3','appearance','json'],
+   ['mon-espace-musique-celestial-v1','celestial','json']
+  ];
+  for(const [oldKey,newKey,kind] of legacyPrefs){
+   if(Object.prototype.hasOwnProperty.call(window.MEM_CENTRAL_PREFS,newKey))continue;
+   const raw=localStorage.getItem(oldKey);if(raw===null)continue;
+   let value=raw;
+   if(kind==='json'){try{value=JSON.parse(raw);}catch{continue;}}
+   await window.MEM_SAVE_PREFERENCE(newKey,value);
+   localStorage.removeItem(oldKey);
+  }
   overlay.remove();
   window.dispatchEvent(new CustomEvent('mon-univers-ready',{detail:{user:data.user,access:access.access_level}}));
  }catch(e){note.textContent='La connexion à Mon Univers est nécessaire pour utiliser Ma Musique.';error.textContent=e.message||'Connexion impossible.';}
