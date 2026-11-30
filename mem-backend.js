@@ -25,8 +25,6 @@ async function check(){
   };
   const legacyPrefs=[
    ['mem-language','language','text'],
-   ['mon-espace-musique-youtube-key','youtube_api_key','text'],
-   ['mon-espace-musique-jamendo-id','jamendo_client_id','text'],
    ['mem-radar-liked','radar_liked','json'],
    ['mem-radar-dismissed','radar_dismissed','json'],
    ['mem-maquette-theme-v3','appearance','json'],
