@@ -44,5 +44,5 @@ async function check(){
   window.dispatchEvent(new CustomEvent('mon-univers-ready',{detail:{user:data.user,access:access.access_level}}));
  }catch(e){note.textContent='La connexion à Mon Univers est nécessaire pour utiliser Ma Musique.';error.textContent=e.message||'Connexion impossible.';}
 }
-check();sb.auth.onAuthStateChange(()=>check());
+check();sb.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){location.replace('https://mon-univers.rodolphetorrestirado.com/');}});
 })();
