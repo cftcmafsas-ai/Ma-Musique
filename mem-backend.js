@@ -9,7 +9,7 @@ const style=document.createElement('style');style.textContent='#mem-auth-overlay
 async function check(){
  try{
   const params=new URLSearchParams(location.hash.slice(1)),tokenHash=params.get('token_hash'),type=params.get('type');
-  if(tokenHash&&type==='magiclink'){const {error:e}=await sb.auth.verifyOtp({token_hash:tokenHash,type:'email'});if(e)throw e;history.replaceState(null,'',location.pathname+location.search);}
+  if(tokenHash&&type==='magiclink'){const {error:e}=await sb.auth.verifyOtp({token_hash:tokenHash,type:'magiclink'});if(e)throw e;history.replaceState(null,'',location.pathname+location.search);}
   const {data,error:e}=await sb.auth.getUser();if(e)throw e;if(!data.user)throw new Error('Connectez-vous depuis Mon Univers pour ouvrir Ma Musique.');
   const {data:access,error:a}=await sb.from('app_access').select('access_level,managed_apps!inner(slug)').eq('user_id',data.user.id).eq('managed_apps.slug','ma-musique').maybeSingle();
   if(a)throw a;if(!access)throw new Error('Votre compte ne dispose pas de l’accès Ma Musique dans Mon Univers.');
