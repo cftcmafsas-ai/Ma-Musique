@@ -13,6 +13,16 @@ async function check(){
   const {data,error:e}=await sb.auth.getUser();if(e)throw e;if(!data.user)throw new Error('Connectez-vous depuis Mon Univers pour ouvrir Ma Musique.');
   const {data:access,error:a}=await sb.from('app_access').select('access_level,managed_apps!inner(slug)').eq('user_id',data.user.id).eq('managed_apps.slug','ma-musique').maybeSingle();
   if(a)throw a;if(!access)throw new Error('Votre compte ne dispose pas de l’accès Ma Musique dans Mon Univers.');
+  const pref=await sb.from('app_preferences').select('preference_key,value').eq('owner_id',data.user.id).eq('app_slug','ma-musique');
+  if(pref.error)throw pref.error;
+  window.MEM_CENTRAL_PREFS=Object.create(null);
+  (pref.data||[]).forEach(row=>{window.MEM_CENTRAL_PREFS[row.preference_key]=row.value;});
+  window.MEM_SAVE_PREFERENCE=async function(key,value){
+   const saved=await sb.from('app_preferences').upsert({owner_id:data.user.id,app_slug:'ma-musique',preference_key:key,value},{onConflict:'owner_id,app_slug,preference_key'});
+   if(saved.error)throw saved.error;
+   window.MEM_CENTRAL_PREFS[key]=value;
+   return true;
+  };
   overlay.remove();
   window.dispatchEvent(new CustomEvent('mon-univers-ready',{detail:{user:data.user,access:access.access_level}}));
  }catch(e){note.textContent='La connexion à Mon Univers est nécessaire pour utiliser Ma Musique.';error.textContent=e.message||'Connexion impossible.';}
