@@ -1010,10 +1010,10 @@ async function saveMusicState(){
    });
   }
   const payload={tracks:savedTracks,favorites:[...favorites],playlist,userPlaylists,offlineJamendo:offlineJamendo.map(track=>track.id)};
-  const {error}=await sb.from('app_records').upsert({
+  const {data:verified,error}=await sb.from('app_records').upsert({
    owner_id:user.id,app_slug:'ma-musique',module_key:'music-library',record_key:'library',payload
-  },{onConflict:'owner_id,app_slug,module_key,record_key'});
-  if(error)throw error;
+  },{onConflict:'owner_id,app_slug,module_key,record_key'}).select('record_key').single();
+  if(error||verified?.record_key!=='library')throw error||new Error('Enregistrement central de la bibliothèque non confirmé.');
   await removeLegacyMusicStore();
   say('Bibliothèque et playlists enregistrées dans Mon Univers.');
  }catch(error){
