@@ -963,8 +963,11 @@ const centralReady = new Promise(resolve => window.addEventListener('mon-univers
 async function centralMusicContext(){
  const detail=await centralReady;
  const sb=window.MEM_SB;
- if(!sb||!detail?.user?.id) throw new Error('Connexion centrale Mon Univers indisponible.');
- return {sb,user:detail.user};
+ if(!sb||!detail?.user?.id) throw new Error(detail?.error?.message || 'Connexion centrale Mon Univers indisponible.');
+ const {data,error}=await sb.auth.getUser();
+ if(error)throw error;
+ if(!data.user)throw new Error('La session centrale est absente. Ouvrez Ma Musique depuis Mon Univers pour retrouver vos données et vos sauvegardes.');
+ return {sb,user:data.user};
 }
 async function removeLegacyMusicStore(){
  if(!('indexedDB' in window)) return;
