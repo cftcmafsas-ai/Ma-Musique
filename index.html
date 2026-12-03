@@ -959,7 +959,7 @@ const say = message => $('status').textContent = message;
 /* Source de vérité : Mon Univers. IndexedDB n'est utilisé que pour importer une ancienne bibliothèque, puis est vidé après vérification centrale. */
 let saveTimer = null;
 let musicStateReady = false;
-const centralReady = new Promise(resolve => window.addEventListener('mon-univers-ready', event => resolve(event.detail), {once:true}));
+const centralReady = window.MEM_CENTRAL_READY || new Promise(resolve => window.addEventListener('mon-univers-ready', event => resolve(event.detail), {once:true}));
 async function centralMusicContext(){
  const detail=await centralReady;
  const sb=window.MEM_SB;
