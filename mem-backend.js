@@ -11,13 +11,23 @@ async function check(){
   const params=new URLSearchParams(location.hash.slice(1));
   const centralAccess=params.get('mu_sso_access'),centralRefresh=params.get('mu_sso_refresh');
   const tokenHash=params.get('token_hash'),type=params.get('type');
-  if(centralAccess&&centralRefresh){
+  const {data:existingSession,error:existingSessionError}=await sb.auth.getSession();
+  if(existingSessionError)throw existingSessionError;
+  let hasValidSession=false;
+  if(existingSession.session?.user){
+   const {data:existingUser,error:existingUserError}=await sb.auth.getUser();
+   hasValidSession=!existingUserError&&!!existingUser.user;
+  }
+  if(!hasValidSession&&centralAccess&&centralRefresh){
    const {error:handoffError}=await sb.auth.setSession({access_token:centralAccess,refresh_token:centralRefresh});
    if(handoffError)throw handoffError;
    history.replaceState(null,'',location.pathname+location.search);
-  }else if(tokenHash&&type==='magiclink'){
+  }else if(!hasValidSession&&tokenHash&&type==='magiclink'){
    const {error:handoffError}=await sb.auth.verifyOtp({token_hash:tokenHash,type:'magiclink'});
    if(handoffError)throw handoffError;
+   history.replaceState(null,'',location.pathname+location.search);
+  }else if(hasValidSession&&(centralAccess||tokenHash)){
+   // Keep the valid session and avoid consuming a refresh token twice.
    history.replaceState(null,'',location.pathname+location.search);
   }
   const {data:sessionData,error:sessionError}=await sb.auth.getSession();
