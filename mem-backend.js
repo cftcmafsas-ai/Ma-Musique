@@ -23,22 +23,16 @@ async function check(){
   const params=new URLSearchParams(location.hash.slice(1));
   const centralAccess=params.get('mu_sso_access'),centralRefresh=params.get('mu_sso_refresh');
   const tokenHash=params.get('token_hash'),type=params.get('type');
-  const {data:existingSession,error:existingSessionError}=await sb.auth.getSession();
-  if(existingSessionError)throw existingSessionError;
-  let hasValidSession=false;
-  if(existingSession.session?.user){
-   const {data:existingUser,error:existingUserError}=await sb.auth.getUser();
-   hasValidSession=!existingUserError&&!!existingUser.user;
-  }
-  if(!hasValidSession&&centralAccess&&centralRefresh){
+  // Une session déjà présente sur Ma Musique ne doit jamais empêcher
+  // le transfert de la session centrale reçue depuis Mon Univers.
+  // Le jeton SSO le plus récent est toujours prioritaire et remplace la session locale.
+  if(centralAccess&&centralRefresh){
    const {error:handoffError}=await sb.auth.setSession({access_token:centralAccess,refresh_token:centralRefresh});
    if(handoffError)throw handoffError;
    history.replaceState(null,'',location.pathname+location.search);
-  }else if(!hasValidSession&&tokenHash&&type==='magiclink'){
+  }else if(tokenHash&&type==='magiclink'){
    const {error:handoffError}=await sb.auth.verifyOtp({token_hash:tokenHash,type:'magiclink'});
    if(handoffError)throw handoffError;
-   history.replaceState(null,'',location.pathname+location.search);
-  }else if(hasValidSession&&(centralAccess||tokenHash)){
    history.replaceState(null,'',location.pathname+location.search);
   }
   const {data:sessionData,error:sessionError}=await sb.auth.getSession();
