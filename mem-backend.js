@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const sb=window.supabase.createClient(window.MEM_SUPABASE_URL,window.MEM_SUPABASE_KEY,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const sb=window.supabase.createClient(window.MEM_SUPABASE_URL,window.MEM_SUPABASE_KEY,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 window.MEM_SB=sb;
 const overlay=document.createElement('div');overlay.id='mem-auth-overlay';
 overlay.innerHTML='<div class="mem-auth-card" role="dialog" aria-modal="true"><h2>Ma Musique</h2><p id="mem-auth-note">Vérification de la connexion centrale Mon Univers…</p><p><a href="https://mon-univers.rodolphetorrestirado.com/" style="font-weight:700">Ouvrir Mon Univers</a></p><p id="mem-auth-error" role="alert"></p></div>';
@@ -65,7 +65,23 @@ async function check(){
   }
   overlay.remove();
   window.dispatchEvent(new CustomEvent('mon-univers-ready',{detail:{user:data.user,access:access.access_level}}));
- }catch(e){note.textContent='La connexion à Mon Univers est nécessaire pour utiliser Ma Musique.';error.textContent=e.message||'Connexion impossible.';}
+ }catch(e){
+  note.textContent='La connexion à Mon Univers est nécessaire pour utiliser Ma Musique.';
+  const raw=String(e?.message||e||'');
+  const lower=raw.toLowerCase();
+  if(lower.includes('auth session missing')||lower.includes('session missing')||lower.includes('session absente')){
+   error.textContent='La session de Mon Univers n’a pas été transmise. Revenez dans Mon Univers, puis ouvrez Ma Musique depuis Applications.';
+  }else if(lower.includes('invalid refresh token')||lower.includes('refresh token not found')||lower.includes('jwt expired')||lower.includes('token is expired')){
+   error.textContent='Votre connexion a expiré. Retournez dans Mon Univers, reconnectez-vous, puis ouvrez Ma Musique.';
+  }else if(lower.includes('permission denied')||lower.includes('row-level security')){
+   error.textContent='Votre compte ne dispose pas encore de tous les droits nécessaires pour Ma Musique. Vérifiez les autorisations dans Mon Univers.';
+  }else if(lower.includes('failed to fetch')||lower.includes('network')){
+   error.textContent='Le service de connexion ne répond pas. Vérifiez votre connexion internet puis réessayez.';
+  }else{
+   error.textContent='La connexion sécurisée à Ma Musique n’a pas abouti. Retournez dans Mon Univers et relancez Ma Musique depuis Applications.';
+  }
+  console.error('Connexion Ma Musique :',e);
+ }
 }
 check();sb.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){location.replace('https://mon-univers.rodolphetorrestirado.com/');}});
 })();
