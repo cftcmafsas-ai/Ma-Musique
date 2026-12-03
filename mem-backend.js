@@ -1,4 +1,5 @@
 (()=>{'use strict';
+window.MEM_CENTRAL_READY=new Promise(resolve=>window.addEventListener('mon-univers-ready',event=>resolve(event.detail),{once:true}));
 function publishUnavailable(error){
  const message=String(error?.message||error||'Connexion centrale indisponible.');
  window.MEM_CENTRAL_PREFS=window.MEM_CENTRAL_PREFS||Object.create(null);
