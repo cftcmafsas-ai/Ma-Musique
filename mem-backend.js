@@ -8,9 +8,24 @@ const note=overlay.querySelector('#mem-auth-note'),error=overlay.querySelector('
 const style=document.createElement('style');style.textContent='#mem-auth-overlay{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:18px;background:rgba(15,17,28,.78);backdrop-filter:blur(8px)}.mem-auth-card{width:min(420px,100%);background:#101a35;color:#eef5ff;border:1px solid #6b8ee6;border-radius:22px;padding:24px;box-shadow:0 24px 70px #0008}.mem-auth-card a{color:#b9d9ff}#mem-auth-error{color:#ffb4b4}';document.head.append(style);
 async function check(){
  try{
-  const params=new URLSearchParams(location.hash.slice(1)),tokenHash=params.get('token_hash'),type=params.get('type');
-  if(tokenHash&&type==='magiclink'){const {error:e}=await sb.auth.verifyOtp({token_hash:tokenHash,type:'magiclink'});if(e)throw e;history.replaceState(null,'',location.pathname+location.search);}
-  const {data,error:e}=await sb.auth.getUser();if(e)throw e;if(!data.user)throw new Error('Connectez-vous depuis Mon Univers pour ouvrir Ma Musique.');
+  const params=new URLSearchParams(location.hash.slice(1));
+  const centralAccess=params.get('mu_sso_access'),centralRefresh=params.get('mu_sso_refresh');
+  const tokenHash=params.get('token_hash'),type=params.get('type');
+  if(centralAccess&&centralRefresh){
+   const {error:handoffError}=await sb.auth.setSession({access_token:centralAccess,refresh_token:centralRefresh});
+   if(handoffError)throw handoffError;
+   history.replaceState(null,'',location.pathname+location.search);
+  }else if(tokenHash&&type==='magiclink'){
+   const {error:handoffError}=await sb.auth.verifyOtp({token_hash:tokenHash,type:'magiclink'});
+   if(handoffError)throw handoffError;
+   history.replaceState(null,'',location.pathname+location.search);
+  }
+  const {data:sessionData,error:sessionError}=await sb.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!sessionData.session?.user)throw new Error('La session Mon Univers est absente ou expirée. Ouvrez Ma Musique depuis Mon Univers.');
+  const {data,error:e}=await sb.auth.getUser();
+  if(e)throw e;
+  if(!data.user)throw new Error('La session Mon Univers ne contient aucun compte utilisateur.');
   const {data:access,error:a}=await sb.from('app_access').select('access_level,managed_apps!inner(slug)').eq('user_id',data.user.id).eq('managed_apps.slug','ma-musique').maybeSingle();
   if(a)throw a;if(!access)throw new Error('Votre compte ne dispose pas de l’accès Ma Musique dans Mon Univers.');
   const pref=await sb.from('app_preferences').select('preference_key,value').eq('owner_id',data.user.id).eq('app_slug','ma-musique');
