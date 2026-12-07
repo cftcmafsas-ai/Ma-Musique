@@ -90,3 +90,8 @@ sb.auth.onAuthStateChange(event=>{
  }
 });
 })();
+window.addEventListener('message', async event => {
+ if(event.origin!=='https://mon-univers.rodolphetorrestirado.com'||event.source!==window.parent||event.data?.type!=='MU_CENTRAL_SIGNOUT')return;
+ try{await sb.auth.signOut({scope:'local'});}catch(error){console.warn('Déconnexion locale Ma Musique',error);}
+ window.dispatchEvent(new CustomEvent('mon-univers-signed-out'));
+});
