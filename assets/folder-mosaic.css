@@ -22,3 +22,45 @@
 .mu-folder-actions button{padding:9px 13px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;cursor:pointer}
 @media(max-width:520px){.mu-folder-medallion{width:48px;height:48px;min-width:48px}}
 @media(prefers-reduced-motion:reduce){.mu-folder-medallion{transition:none!important}}
+
+/* Adaptation Ma Musique : playlists en dossiers transparents, identité violette conservée. */
+.playlist-folder{
+  position:relative!important;
+  background:transparent!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  box-shadow:none!important;
+  border-color:var(--accent,#9b72ff)!important;
+}
+.playlist-folder-heading{
+  display:flex!important;
+  align-items:center!important;
+  gap:12px!important;
+}
+.playlist-folder-heading h2{flex:1;min-width:0;overflow-wrap:anywhere}
+.playlist-folder-heading [data-folder-medallion-slot]{
+  display:grid;place-items:center;flex:none;margin-left:auto;
+}
+.playlist-folder .mu-folder-medallion{
+  border-color:var(--accent,#9b72ff)!important;
+  color:var(--accent,#9b72ff)!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.playlist-folder .mu-folder-dialog{
+  background:transparent!important;
+  color:var(--text,#f3f1ff)!important;
+  border-color:var(--accent,#9b72ff)!important;
+  box-shadow:none!important;
+}
+.playlist-folder .mu-folder-dialog input,
+.playlist-folder .mu-folder-dialog button{
+  background:transparent!important;
+  color:inherit!important;
+  border-color:var(--accent,#9b72ff)!important;
+}
+@media(max-width:600px){
+  .playlist-folder-heading{align-items:center!important;flex-wrap:wrap!important}
+  .playlist-folder-heading h2{flex:1 1 calc(100% - 60px)}
+  .playlist-folder-heading [data-folder-medallion-slot]{margin-left:0}
+}
