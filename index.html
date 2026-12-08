@@ -935,7 +935,7 @@ function applyLanguage(code){
  });
  window.MEM_SAVE_PREFERENCE?.('language',lang).catch(error=>console.warn('Langue non synchronisée dans Mon Univers',error));
 }
-let savedLanguage='fr';
+let savedLanguage='fr';try{const centralLanguage=document.cookie.match(/(?:^|; )mu_lang=([a-z]{2})/)?.[1];if(centralLanguage&&translations[centralLanguage])savedLanguage=centralLanguage;}catch{}
 languageSelect.value=translations[savedLanguage]?savedLanguage:'fr';
 languageSelect.addEventListener('change',()=>applyLanguage(languageSelect.value));
 applyLanguage(languageSelect.value);
