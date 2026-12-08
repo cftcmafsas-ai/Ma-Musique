@@ -39,3 +39,12 @@ Mon Univers est le centre unique de connexion, d'autorisation, de gestion et de 
 Cette application conserve sa propre identité et son interface, mais travaille sur son espace logique cloisonné dans les données centrales communes. Les créations et modifications autorisées doivent être visibles depuis cette application et depuis Mon Univers, sans stockage métier parallèle ni copie indépendante. Les secrets et jetons restent côté serveur. Aucun nouveau bucket, projet Supabase ou système de connexion autonome ne doit être créé.
 
 Avant de coder, inspecter les services centraux existants et vérifier ce qui fonctionne réellement. Ne jamais annoncer une intégration ou une synchronisation comme terminée sans test concluant.
+
+
+## Composant universel de dossiers — playlists
+
+Les playlists personnalisées sont des dossiers de l'espace Ma Musique. Leur identifiant stable `playlist:{id}` est utilisé pour associer un médaillon circulaire personnalisable à chaque dossier. Le composant partagé est `MonUniversFolderMosaic`, issu du dépôt central Mon Univers (`shared/folder-mosaic.js`, `shared/folder-mosaic.css`) et intégré ici sous `assets/folder-mosaic.*`.
+
+Les playlists et leurs titres continuent d'être enregistrés par le service central Ma Musique dans `app_records`. Les préférences de médaillon sont séparées dans `app_preferences` avec `app_slug='ma-musique'` et `preference_key='folder-customizations-v1'`. Les médias du médaillon sont stockés dans le bucket central privé `mon-univers`, cloisonnés sous `{user_id}/ma-musique/folder-customizations/...`, puis vérifiés par taille et SHA-256 et inscrits dans l'index central et les réplicas. Aucun fichier importé n'est exécuté.
+
+La tuile de playlist reste totalement transparente, sans panneau opaque ni verre dépoli ; l'identité violette/bleue de Ma Musique est conservée.
