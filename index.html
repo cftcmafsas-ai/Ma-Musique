@@ -476,6 +476,7 @@ main{position:relative;z-index:1}
 }
 
 </style>
+<link rel="stylesheet" href="assets/folder-mosaic.css?v=1">
 </head>
 <body>
 <style id="mon-univers-central-notice">.mon-univers-central-notice{margin:14px auto;max-width:1180px;padding:13px 17px;border:1px solid #6b8ee6;border-radius:14px;background:linear-gradient(110deg,#14254a,#211b49);color:#eef5ff;font:500 14px/1.55 system-ui,sans-serif;box-shadow:0 8px 26px #0002}.mon-univers-central-notice strong{display:block;color:#9fe9ff;margin-bottom:3px}.mon-univers-central-notice a{color:#b9d9ff;font-weight:700;text-decoration:underline}@media(max-width:600px){.mon-univers-central-notice{margin:10px 12px;padding:11px 13px;font-size:12px}}</style>
@@ -1301,7 +1302,7 @@ function renderUserPlaylists(){
  const box=$('user-playlists');box.replaceChildren();
  if(!userPlaylists.length){const empty=document.createElement('p');empty.className='small';empty.textContent='Aucune playlist personnalisée. Créez-en une pour classer vos chansons.';box.append(empty);return;}
  userPlaylists.forEach(folder=>{
-  const section=document.createElement('section');section.className='playlist-folder';
+  const section=document.createElement('section');section.className='playlist-folder';section.dataset.folderId='playlist:'+folder.id;section.dataset.folderName=folder.name;section.dataset.folderDefault='🎵';
   const heading=document.createElement('div');heading.className='playlist-folder-heading';
   const title=document.createElement('h2');title.textContent=folder.name;
   const actions=document.createElement('div');actions.className='actions';
@@ -1315,7 +1316,7 @@ function renderUserPlaylists(){
     userPlaylists=userPlaylists.filter(item=>item.id!==folder.id);scheduleMusicSave();render();
    }
   }));
-  heading.append(title,actions);section.append(heading);
+  const medallionSlot=document.createElement('span');medallionSlot.dataset.folderMedallionSlot='';heading.append(title,actions,medallionSlot);section.append(heading);
   const items=folder.trackIds.map(getTrack).filter(Boolean);
   if(!items.length){const empty=document.createElement('p');empty.className='small';empty.textContent='Cette playlist est vide.';section.append(empty);}
   else{
@@ -2455,5 +2456,18 @@ restoreMusicState().finally(() => {
 <!-- Assistant IA global retiré : l’assistant reste accessible depuis Mon Univers. -->
 <script src="https://mon-univers.rodolphetorrestirado.com/ai-panel.js?v=20261206-14" defer></script>
 <script src="https://mon-univers.rodolphetorrestirado.com/window-manager.js?v=20261206-4" defer></script>
-<script type="module" src="assets/i18n.js"></script></body>
+<script type="module" src="assets/i18n.js"></script><script src="assets/folder-mosaic.js?v=1"></script>
+<script id="mu-folder-mosaic-init">
+(async function(){
+  try{
+    const detail=await window.MEM_CENTRAL_READY;
+    const client=window.MEM_SB;
+    if(!client||!detail?.user?.id||!window.MonUniversFolderMosaic)return;
+    window.MEM_FOLDER_MOSAIC=await window.MonUniversFolderMosaic.mount({
+      client,userId:detail.user.id,appSlug:"ma-musique",selector:".playlist-folder"
+    });
+  }catch(error){console.error("Personnalisation des playlists Ma Musique",error);}
+})();
+</script>
+</body>
 </html>
