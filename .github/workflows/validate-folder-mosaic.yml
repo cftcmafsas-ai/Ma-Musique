@@ -30,7 +30,7 @@ jobs:
         run: node --check assets/folder-mosaic.js
       - name: Validate integration hooks
         run: |
-          grep -q "data-folder-id='playlist:'" index.html
+          grep -q "dataset.folderId='playlist:'" index.html
           grep -q "MonUniversFolderMosaic.mount" index.html
           grep -q "assets/folder-mosaic.css" index.html
           grep -q "assets/folder-mosaic.js" index.html
