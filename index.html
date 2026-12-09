@@ -587,73 +587,12 @@ dialog::backdrop{background:transparent!important}
 </nav>
 
 <div id="dock">
- <button id="appearance-open" aria-haspopup="dialog">Apparence</button>
  <button id="player-open" aria-haspopup="dialog">Lecteur</button>
- <button id="settings-open" aria-haspopup="dialog">Paramètres</button>
 </div>
 
-<dialog id="appearance" aria-labelledby="appearance-title">
- <div class="actions">
-  <h2 id="appearance-title" style="margin:0">Apparence</h2>
-  <button id="appearance-close">✕ Fermer</button>
- </div>
- <fieldset>
-  <legend>Mode d'affichage</legend>
-  <div class="actions">
-   <button id="mode-light" aria-pressed="true">Clair</button>
-   <button id="mode-dark" aria-pressed="false">Sombre</button>
-  </div>
- </fieldset>
- <fieldset>
-  <legend>Ambiance de couleurs</legend>
-  <div id="palette" class="actions" role="group"
-  aria-label="Choix de couleur"></div>
- </fieldset>
- <button id="appearance-reset">Couleurs d'origine</button>
- <p class="small">Les préférences sont mémorisées dans ce navigateur.</p>
-</dialog>
 
-<dialog id="settings-dialog" aria-labelledby="settings-title">
- <div class="actions">
-  <h2 id="settings-title" style="margin:0">Paramètres</h2>
-  <button id="settings-close">✕ Fermer</button>
- </div>
- <fieldset>
-  <legend data-i18n="languageLabel">Langue</legend>
-  <div class="field">
-   <select id="language-select" aria-label="Choisir la langue">
-    <option value="fr">🇫🇷 Français</option><option value="en">🇬🇧 English</option><option value="es">🇪🇸 Español</option>
-    <option value="de">🇩🇪 Deutsch</option><option value="it">🇮🇹 Italiano</option><option value="pt">🇵🇹 Português</option>
-   </select>
-  </div>
- </fieldset>
- <p class="small">Le changement de langue est enregistré automatiquement sur cet appareil.</p>
- <fieldset>
-  <legend>Administration propriétaire</legend>
-  <p class="small">Les réglages techniques et la clé API sont réservés au propriétaire.</p>
-  <button id="youtube-admin-open" class="primary" type="button">Paramètres administrateur</button>
- </fieldset>
- <fieldset class="celestial-settings">
-  <legend>Ambiance céleste</legend>
-  <label class="celestial-option" for="stars-enabled">
-   <input id="stars-enabled" type="checkbox" checked>
-   <span>Afficher les étoiles et points lumineux</span>
-  </label>
-  <label class="celestial-option" for="stars-twinkle">
-   <input id="stars-twinkle" type="checkbox" checked>
-   <span>Faire scintiller les étoiles</span>
-  </label>
-  <label class="celestial-option" for="gate-enabled">
-   <input id="gate-enabled" type="checkbox" checked>
-   <span>Afficher la porte lumineuse</span>
-  </label>
-  <label class="celestial-intensity">
-   <span>Intensité lumineuse</span>
-   <input id="celestial-intensity" type="range" min="0" max="100" value="75">
-  </label>
-  <button id="celestial-reset" type="button">Réinitialiser l’ambiance céleste</button>
- </fieldset>
-</dialog>
+
+
 
 <dialog id="youtube-admin-dialog" aria-labelledby="youtube-admin-title">
  <div class="actions"><h2 id="youtube-admin-title" style="margin:0">Paramètres administrateur</h2><button id="youtube-admin-close" type="button">✕ Fermer</button></div>
@@ -978,7 +917,6 @@ const audio = $('audio');
 
 
 const translations={"fr":{"languageLabel":"Langue","tagline":"Votre bibliothèque. Votre rythme.","heroEyebrow":"MA MUSIQUE","heroTitle":"La musique,<br>à votre façon.","heroText":"Retrouvez vos morceaux personnels et choisissez votre ambiance.","chooseFiles":"Choisir mes fichiers audio","discoverMusic":"Découvrir de la musique","localFiles":"Les fichiers personnels restent sur votre appareil.","navHome":"Accueil","navLibrary":"Bibliothèque","navFavorites":"Favoris","navPlaylist":"Ma playlist","navOffline":"Hors connexion","navDiscover":"Découvrir","youtubeLink":"YouTube","moodsTitle":"Vos ambiances","collectionsTitle":"Des collections à imaginer","softPause":"Parenthèse douce","softPauseText":"Un univers pour ralentir.","newEnergy":"Nouvel élan","newEnergyText":"De l'énergie pour la journée.","freeMind":"Esprit libre","freeMindText":"Une ambiance pour se concentrer.","newHorizons":"Autres horizons","newHorizonsText":"De futures découvertes musicales.","interactiveCard":"Choisir cette ambiance","moodRelax":"Explorer détente","moodEnergy":"Explorer énergie","moodFocus":"Explorer concentration","moodExplore":"Explorer découvertes","mixTitle":"Mix intelligent","mixDescription":"Composez une sélection à partir de votre bibliothèque, de vos favoris et de vos envies.","energy":"Énergie","tempo":"Tempo souhaité","calm":"Calme","createMix":"Créer mon mix","playMix":"Écouter le mix","mixIntro":"Ajoutez quelques morceaux pour composer votre première sélection.","radarTitle":"Radar musical","radarDescription":"Repérez les artistes présents dans vos écoutes, gardez vos découvertes préférées et explorez de nouvelles pistes.","radarAnalyze":"Analyser ma bibliothèque","radarIntro":"Le radar se construit à partir des artistes renseignés dans vos morceaux.","studioTitle":"Studio d'ambiance","studioDescription":"Créez un fond sonore doux pendant votre écoute ou vos moments de concentration.","rain":"Pluie","waves":"Vagues","fire":"Feu de cheminée","wind":"Vent","ambienceVolume":"Volume de l'ambiance","ambienceTimer":"Minuteur","noTimer":"Sans minuteur","stopAmbience":"Arrêter l'ambiance","ambienceIntro":"Choisissez une ambiance pour la lancer. Le son est généré directement par votre navigateur."},"lyricsTitle":"Paroles de la chanson","lyricsIntro":"Les paroles du morceau s’afficheront ici.","lyricsLoad":"Afficher les paroles","lyricsPlaceholder":"Lancez un morceau puis appuyez sur « Afficher les paroles ».","lyricsCredit":"Paroles recherchées automatiquement dans le catalogue LRCLIB. Leur disponibilité dépend des titres.","lyricsSearching":"Recherche des paroles…","lyricsFound":"Paroles trouvées. Le texte suit la lecture lorsque des paroles synchronisées sont disponibles.","lyricsMissing":"Aucune parole trouvée pour ce morceau.","lyricsError":"Impossible de récupérer les paroles pour le moment.","en":{"languageLabel":"Language","tagline":"Your library. Your rhythm.","heroEyebrow":"MY MUSIC SPACE","heroTitle":"Music,<br>your way.","heroText":"Find your personal tracks and choose your mood.","chooseFiles":"Choose my audio files","discoverMusic":"Discover music","localFiles":"Your personal files stay on your device.","navHome":"Home","navLibrary":"Library","navFavorites":"Favorites","navPlaylist":"My playlist","navOffline":"Offline","navDiscover":"Discover","youtubeLink":"YouTube","moodsTitle":"Your moods","collectionsTitle":"Collections to explore","softPause":"A gentle pause","softPauseText":"A space to slow down.","newEnergy":"New energy","newEnergyText":"A boost for your day.","freeMind":"Clear mind","freeMindText":"A mood for concentration.","newHorizons":"New horizons","newHorizonsText":"Discover new music.","interactiveCard":"Choose this mood","moodRelax":"Explore calm","moodEnergy":"Explore energy","moodFocus":"Explore focus","moodExplore":"Explore new sounds","mixTitle":"Smart mix","mixDescription":"Build a selection from your library, favourites and mood.","energy":"Energy","tempo":"Desired tempo","calm":"Calm","createMix":"Create my mix","playMix":"Play the mix","mixIntro":"Add a few tracks to create your first selection.","radarTitle":"Music radar","radarDescription":"Spot artists in your listening library, save favourites and explore new directions.","radarAnalyze":"Scan my library","radarIntro":"The radar uses artist names available in your tracks.","studioTitle":"Soundscape studio","studioDescription":"Create a gentle sound bed for listening or focusing.","rain":"Rain","waves":"Waves","fire":"Fireplace","wind":"Wind","ambienceVolume":"Soundscape volume","ambienceTimer":"Timer","noTimer":"No timer","stopAmbience":"Stop soundscape","ambienceIntro":"Choose a soundscape to start. Audio is generated by your browser."},"lyricsTitle":"Song lyrics","lyricsIntro":"The lyrics for the current track will appear here.","lyricsLoad":"Show lyrics","lyricsPlaceholder":"Play a track, then select “Show lyrics”.","lyricsCredit":"Lyrics are searched automatically in the LRCLIB catalog. Availability depends on the track.","lyricsSearching":"Searching for lyrics…","lyricsFound":"Lyrics found. The text follows playback when synchronized lyrics are available.","lyricsMissing":"No lyrics were found for this track.","lyricsError":"Lyrics could not be retrieved right now.","es":{"languageLabel":"Idioma","tagline":"Tu biblioteca. Tu ritmo.","heroEyebrow":"MI ESPACIO MUSICAL","heroTitle":"La música,<br>a tu manera.","heroText":"Encuentra tus canciones y elige tu ambiente.","chooseFiles":"Elegir mis archivos de audio","discoverMusic":"Descubrir música","localFiles":"Tus archivos personales permanecen en tu dispositivo.","navHome":"Inicio","navLibrary":"Biblioteca","navFavorites":"Favoritos","navPlaylist":"Mi lista","navOffline":"Sin conexión","navDiscover":"Descubrir","youtubeLink":"YouTube","moodsTitle":"Tus ambientes","collectionsTitle":"Colecciones para explorar","softPause":"Pausa tranquila","softPauseText":"Un espacio para relajarse.","newEnergy":"Nueva energía","newEnergyText":"Energía para tu día.","freeMind":"Mente libre","freeMindText":"Un ambiente para concentrarse.","newHorizons":"Nuevos horizontes","newHorizonsText":"Descubre nueva música.","interactiveCard":"Elegir este ambiente","moodRelax":"Explorar calma","moodEnergy":"Explorar energía","moodFocus":"Explorar concentración","moodExplore":"Explorar novedades","mixTitle":"Mezcla inteligente","mixDescription":"Crea una selección a partir de tu biblioteca, favoritos y preferencias.","energy":"Energía","tempo":"Tempo deseado","calm":"Calma","createMix":"Crear mi mezcla","playMix":"Escuchar la mezcla","mixIntro":"Añade algunas canciones para crear tu primera selección.","radarTitle":"Radar musical","radarDescription":"Descubre artistas de tu biblioteca, guarda favoritos y explora nuevos caminos.","radarAnalyze":"Analizar mi biblioteca","radarIntro":"El radar utiliza los nombres de artistas disponibles en tus canciones.","studioTitle":"Estudio de ambientes","studioDescription":"Crea un fondo sonoro suave para escuchar o concentrarte.","rain":"Lluvia","waves":"Olas","fire":"Chimenea","wind":"Viento","ambienceVolume":"Volumen del ambiente","ambienceTimer":"Temporizador","noTimer":"Sin temporizador","stopAmbience":"Detener ambiente","ambienceIntro":"Elige un ambiente para iniciarlo. El sonido se genera en tu navegador."},"lyricsTitle":"Letra de la canción","lyricsIntro":"La letra de la canción aparecerá aquí.","lyricsLoad":"Mostrar letra","lyricsPlaceholder":"Reproduce una canción y pulsa «Mostrar letra».","lyricsCredit":"Las letras se buscan automáticamente en el catálogo LRCLIB. La disponibilidad depende de cada canción.","lyricsSearching":"Buscando la letra…","lyricsFound":"Letra encontrada. El texto sigue la reproducción cuando hay sincronización disponible.","lyricsMissing":"No se encontró la letra de esta canción.","lyricsError":"No se pudo recuperar la letra en este momento.","de":{"languageLabel":"Sprache","tagline":"Deine Bibliothek. Dein Rhythmus.","heroEyebrow":"MEIN MUSIKBEREICH","heroTitle":"Musik,<br>auf deine Art.","heroText":"Finde deine Musik und wähle deine Stimmung.","chooseFiles":"Audiodateien auswählen","discoverMusic":"Musik entdecken","localFiles":"Deine persönlichen Dateien bleiben auf deinem Gerät.","navHome":"Startseite","navLibrary":"Bibliothek","navFavorites":"Favoriten","navPlaylist":"Meine Playlist","navOffline":"Offline","navDiscover":"Entdecken","youtubeLink":"YouTube","moodsTitle":"Deine Stimmungen","collectionsTitle":"Sammlungen zum Entdecken","softPause":"Sanfte Pause","softPauseText":"Ein Ort zum Entspannen.","newEnergy":"Neue Energie","newEnergyText":"Energie für deinen Tag.","freeMind":"Freier Geist","freeMindText":"Eine Stimmung zum Konzentrieren.","newHorizons":"Neue Horizonte","newHorizonsText":"Entdecke neue Musik.","interactiveCard":"Diese Stimmung wählen","moodRelax":"Ruhe entdecken","moodEnergy":"Energie entdecken","moodFocus":"Fokus entdecken","moodExplore":"Neues entdecken","mixTitle":"Intelligenter Mix","mixDescription":"Stelle eine Auswahl aus deiner Bibliothek, deinen Favoriten und deiner Stimmung zusammen.","energy":"Energie","tempo":"Gewünschtes Tempo","calm":"Ruhe","createMix":"Meinen Mix erstellen","playMix":"Mix abspielen","mixIntro":"Füge einige Titel hinzu, um deine erste Auswahl zu erstellen.","radarTitle":"Musikradar","radarDescription":"Entdecke Künstler in deiner Bibliothek, speichere Favoriten und erkunde neue Richtungen.","radarAnalyze":"Meine Bibliothek analysieren","radarIntro":"Das Radar nutzt die Künstlernamen deiner Titel.","studioTitle":"Klangstudio","studioDescription":"Erzeuge eine sanfte Klangkulisse zum Zuhören oder Konzentrieren.","rain":"Regen","waves":"Wellen","fire":"Kaminfeuer","wind":"Wind","ambienceVolume":"Lautstärke der Klangkulisse","ambienceTimer":"Timer","noTimer":"Kein Timer","stopAmbience":"Klangkulisse stoppen","ambienceIntro":"Wähle eine Klangkulisse. Der Ton wird direkt im Browser erzeugt."},"lyricsTitle":"Songtext","lyricsIntro":"Der Songtext wird hier angezeigt.","lyricsLoad":"Songtext anzeigen","lyricsPlaceholder":"Starte einen Titel und wähle dann „Songtext anzeigen“.","lyricsCredit":"Die Texte werden automatisch im LRCLIB-Katalog gesucht. Die Verfügbarkeit hängt vom Titel ab.","lyricsSearching":"Songtext wird gesucht…","lyricsFound":"Songtext gefunden. Bei synchronisierten Texten folgt er der Wiedergabe.","lyricsMissing":"Für diesen Titel wurde kein Songtext gefunden.","lyricsError":"Der Songtext kann momentan nicht geladen werden.","it":{"languageLabel":"Lingua","tagline":"La tua biblioteca. Il tuo ritmo.","heroEyebrow":"IL MIO SPAZIO MUSICALE","heroTitle":"La musica,<br>a modo tuo.","heroText":"Ritrova i tuoi brani e scegli la tua atmosfera.","chooseFiles":"Scegli i miei file audio","discoverMusic":"Scopri musica","localFiles":"I tuoi file personali restano sul dispositivo.","navHome":"Home","navLibrary":"Biblioteca","navFavorites":"Preferiti","navPlaylist":"La mia playlist","navOffline":"Offline","navDiscover":"Scopri","youtubeLink":"YouTube","moodsTitle":"Le tue atmosfere","collectionsTitle":"Collezioni da esplorare","softPause":"Pausa delicata","softPauseText":"Uno spazio per rallentare.","newEnergy":"Nuova energia","newEnergyText":"Energia per la giornata.","freeMind":"Mente libera","freeMindText":"Un'atmosfera per concentrarsi.","newHorizons":"Nuovi orizzonti","newHorizonsText":"Scopri nuova musica.","interactiveCard":"Scegli questa atmosfera","moodRelax":"Esplora relax","moodEnergy":"Esplora energia","moodFocus":"Esplora concentrazione","moodExplore":"Esplora novità","mixTitle":"Mix intelligente","mixDescription":"Crea una selezione dalla tua libreria, dai preferiti e dalle tue preferenze.","energy":"Energia","tempo":"Tempo desiderato","calm":"Calma","createMix":"Crea il mio mix","playMix":"Ascolta il mix","mixIntro":"Aggiungi alcuni brani per creare la tua prima selezione.","radarTitle":"Radar musicale","radarDescription":"Individua gli artisti nella tua libreria, salva i preferiti ed esplora nuove direzioni.","radarAnalyze":"Analizza la mia libreria","radarIntro":"Il radar utilizza i nomi degli artisti presenti nei tuoi brani.","studioTitle":"Studio delle atmosfere","studioDescription":"Crea un sottofondo delicato per ascoltare o concentrarti.","rain":"Pioggia","waves":"Onde","fire":"Camino","wind":"Vento","ambienceVolume":"Volume dell'atmosfera","ambienceTimer":"Timer","noTimer":"Senza timer","stopAmbience":"Ferma l'atmosfera","ambienceIntro":"Scegli un'atmosfera per avviarla. Il suono viene generato dal browser."},"lyricsTitle":"Testo della canzone","lyricsIntro":"Il testo del brano apparirà qui.","lyricsLoad":"Mostra il testo","lyricsPlaceholder":"Avvia un brano e premi «Mostra il testo».","lyricsCredit":"I testi vengono cercati automaticamente nel catalogo LRCLIB. La disponibilità dipende dal brano.","lyricsSearching":"Ricerca del testo…","lyricsFound":"Testo trovato. Quando disponibile, il testo segue la riproduzione.","lyricsMissing":"Nessun testo trovato per questo brano.","lyricsError":"Impossibile recuperare il testo al momento.","pt":{"languageLabel":"Idioma","tagline":"A tua biblioteca. O teu ritmo.","heroEyebrow":"O MEU ESPAÇO DE MÚSICA","heroTitle":"A música,<br>à tua maneira.","heroText":"Encontra as tuas músicas e escolhe o teu ambiente.","chooseFiles":"Escolher os meus ficheiros de áudio","discoverMusic":"Descobrir música","localFiles":"Os teus ficheiros pessoais permanecem no teu dispositivo.","navHome":"Início","navLibrary":"Biblioteca","navFavorites":"Favoritos","navPlaylist":"A minha playlist","navOffline":"Sem ligação","navDiscover":"Descobrir","youtubeLink":"YouTube","moodsTitle":"Os teus ambientes","collectionsTitle":"Coleções para explorar","softPause":"Pausa tranquila","softPauseText":"Um espaço para abrandar.","newEnergy":"Nova energia","newEnergyText":"Energia para o teu dia.","freeMind":"Mente livre","freeMindText":"Um ambiente para te concentrares.","newHorizons":"Novos horizontes","newHorizonsText":"Descobre novas músicas.","interactiveCard":"Escolher este ambiente","moodRelax":"Explorar tranquilidade","moodEnergy":"Explorar energia","moodFocus":"Explorar concentração","moodExplore":"Explorar novidades","mixTitle":"Mistura inteligente","mixDescription":"Cria uma seleção a partir da tua biblioteca, favoritos e preferências.","energy":"Energia","tempo":"Ritmo desejado","calm":"Calma","createMix":"Criar a minha mistura","playMix":"Ouvir a mistura","mixIntro":"Adiciona algumas músicas para criares a tua primeira seleção.","radarTitle":"Radar musical","radarDescription":"Descobre artistas na tua biblioteca, guarda favoritos e explora novas direções.","radarAnalyze":"Analisar a minha biblioteca","radarIntro":"O radar utiliza os nomes dos artistas disponíveis nas tuas músicas.","studioTitle":"Estúdio de ambientes","studioDescription":"Cria um fundo sonoro suave para ouvir música ou concentrar-te.","rain":"Chuva","waves":"Ondas","fire":"Lareira","wind":"Vento","ambienceVolume":"Volume do ambiente","ambienceTimer":"Temporizador","noTimer":"Sem temporizador","stopAmbience":"Parar ambiente","ambienceIntro":"Escolhe um ambiente para começar. O som é gerado diretamente pelo navegador.","lyricsTitle":"Letra da música","lyricsIntro":"A letra da música aparecerá aqui.","lyricsLoad":"Mostrar letra","lyricsPlaceholder":"Reproduz uma música e seleciona «Mostrar letra».","lyricsCredit":"As letras são pesquisadas automaticamente no catálogo LRCLIB. A disponibilidade depende da música.","lyricsSearching":"A procurar a letra…","lyricsFound":"Letra encontrada. O texto acompanha a reprodução quando existe sincronização.","lyricsMissing":"Não foi encontrada a letra desta música.","lyricsError":"Não foi possível obter a letra neste momento."}};
-const languageSelect=$('language-select');
 function applyLanguage(code){
  const lang=translations[code]?code:'fr';
  document.documentElement.lang=lang;
@@ -986,12 +924,10 @@ function applyLanguage(code){
   const value=translations[lang][el.dataset.i18n];
   if(value!==undefined) el.innerHTML=value;
  });
- window.MEM_SAVE_PREFERENCE?.('language',lang).catch(error=>console.warn('Langue non synchronisée dans Mon Univers',error));
 }
-let savedLanguage='fr';try{const centralLanguage=document.cookie.match(/(?:^|; )mu_lang=([a-z]{2})/)?.[1];if(centralLanguage&&translations[centralLanguage])savedLanguage=centralLanguage;}catch{}
-languageSelect.value=translations[savedLanguage]?savedLanguage:'fr';
-languageSelect.addEventListener('change',()=>applyLanguage(languageSelect.value));
-applyLanguage(languageSelect.value);
+let savedLanguage='fr';
+try{const centralLanguage=document.cookie.match(/(?:^|; )mu_lang=([a-z]{2})/)?.[1];if(centralLanguage&&translations[centralLanguage])savedLanguage=centralLanguage;}catch{}
+applyLanguage(savedLanguage);
 
 
 let tracks = [];
@@ -1146,12 +1082,7 @@ function openPlayer(){
 
 $('player-open').onclick = openPlayer;
 $('player-close').onclick = () => $('player-dialog').close();
-$('appearance-open').onclick = () => $('appearance').showModal();
-$('appearance-close').onclick = () => $('appearance').close();
-$('settings-open').onclick = () => $('settings-dialog').showModal();
-$('settings-close').onclick = () => $('settings-dialog').close();
-
-['appearance','settings-dialog','player-dialog'].forEach(id => {
+['player-dialog'].forEach(id => {
  const dialog = $(id);
  dialog.addEventListener('click',event => {
   const rect = dialog.getBoundingClientRect();
@@ -2333,134 +2264,41 @@ document.querySelectorAll('[data-mood]').forEach(button => {
  };
 });
 
-/* APPARENCE : palette, mode clair/sombre et mémorisation */
-const themes = [
- ['Rose poudré','#efb6cb',340],
- ['Lavande','#c5b4f3',263],
- ['Bleu ciel','#acd9f1',202],
- ['Azur','#A9CBEF',210],
- ['Menthe','#afe0ca',153],
- ['Pêche','#f2c3a5',25],
- ['Jaune vanille','#eadb9b',49],
- ['Lilas','#d9b8f2',285]
+/* Les réglages visuels et la langue sont pilotés exclusivement depuis Mon Univers. */
+const centralMusicThemes = [
+ ['#efb6cb',340],['#c5b4f3',263],['#acd9f1',202],['#A9CBEF',210],
+ ['#afe0ca',153],['#f2c3a5',25],['#eadb9b',49],['#d9b8f2',285]
 ];
-const themeKey = 'mem-maquette-theme-v3';
-let prefs = {couleur:'#c5b4f3',mode:'clair'};
-let original = true;
-const dots = [];
-
-function applyTheme(){
- const selected = themes.find(theme => theme[1] === prefs.couleur) || themes[1];
- const hue = selected[2];
- const light = prefs.mode === 'clair';
- document.documentElement.style.setProperty('--accent',prefs.couleur);
- document.documentElement.style.colorScheme = light ? 'light' : 'dark';
-
- const values = original ? {
-  '--bg':'#090b1c','--panel':'#151832','--text':'#f5f3ff',
-  '--muted':'#c0c2df','--line':'#34385f',
-  '--hero-start':'#241a55','--hero-end':'#102d55'
- } : {
-  '--bg':light ? '#ffffff' : `hsl(${hue}, 28%, 11%)`,
-  '--panel':light ? '#ffffff' : `hsl(${hue}, 25%, 17%)`,
-  '--text':light ? '#202538' : '#f6f4fc',
-  '--muted':light ? '#50586b' : '#c3c6d6',
-  '--line':`hsl(${hue}, 22%, ${light ? 65 : 43}%)`,
-  '--hero-start':`hsl(${hue}, ${light ? 65 : 36}%, ${light ? 86 : 27}%)`,
-  '--hero-end':`hsl(${(hue+25)%360}, ${light ? 55 : 30}%, ${light ? 92 : 19}%)`
+function applyCentralAppearance(value){
+ const appearance=value&&typeof value==='object'?value:{};
+ const color=centralMusicThemes.find(item=>item[0]===appearance.couleur)||centralMusicThemes[1];
+ const hue=color[1],light=appearance.mode==='clair';
+ document.documentElement.style.setProperty('--accent',appearance.couleur||'#c5b4f3');
+ document.documentElement.style.colorScheme=light?'light':'dark';
+ const vars={
+  '--bg':light?'#ffffff':`hsl(${hue}, 28%, 11%)`,
+  '--panel':light?'#ffffff':`hsl(${hue}, 25%, 17%)`,
+  '--text':light?'#202538':'#f6f4fc',
+  '--muted':light?'#50586b':'#c3c6d6',
+  '--line':`hsl(${hue}, 22%, ${light?65:43}%)`,
+  '--hero-start':`hsl(${hue}, ${light?65:36}%, ${light?86:27}%)`,
+  '--hero-end':`hsl(${(hue+25)%360}, ${light?55:30}%, ${light?92:19}%)`
  };
- Object.entries(values).forEach(([key,value]) => {
-  document.documentElement.style.setProperty(key,value);
- });
- $('mode-light').setAttribute('aria-pressed',String(light));
- $('mode-dark').setAttribute('aria-pressed',String(!light));
- dots.forEach(item => {
-  item.button.setAttribute('aria-pressed',String(item.color === prefs.couleur));
- });
+ Object.entries(vars).forEach(([key,val])=>document.documentElement.style.setProperty(key,val));
 }
-
-function saveTheme(){
- window.MEM_SAVE_PREFERENCE?.('appearance',{...prefs,original}).catch(error=>say('Apparence non enregistrée dans Mon Univers : '+error.message));
-}
-
-themes.forEach(([name,color]) => {
- const button = makeButton(name,() => {
-  prefs.couleur = color;
-  original = false;
-  applyTheme();
-  saveTheme();
- });
- dots.push({button,color});
- $('palette').append(button);
-});
-
-$('appearance-reset').onclick = () => {
- prefs = {couleur:'#c5b4f3',mode:'clair'};
- original = true;
- applyTheme();
- saveTheme();
- say('Couleurs d’origine restaurées.');
-};
-$('mode-light').onclick = () => {
- prefs.mode = 'clair';
- original = false;
- applyTheme();
- saveTheme();
-};
-$('mode-dark').onclick = () => {
- prefs.mode = 'sombre';
- original = false;
- applyTheme();
- saveTheme();
-};
-
-const savedAppearance=window.MEM_CENTRAL_PREFS?.appearance;
-if(savedAppearance&&typeof savedAppearance==='object'){
- if(themes.some(theme=>theme[1]===savedAppearance.couleur))prefs.couleur=savedAppearance.couleur;
- if(['clair','sombre'].includes(savedAppearance.mode))prefs.mode=savedAppearance.mode;
- original=savedAppearance.original===true;
-}
-
-window.addEventListener('pagehide',event => {
- if(!event.persisted){
-  tracks.forEach(track => {
-   if(track.file) URL.revokeObjectURL(track.url);
-  });
- }
-});
-
-const celestialPrefsKey='mon-espace-musique-celestial-v1';
-function applyCelestialPrefs(){
- let prefs={stars:true,twinkle:true,gate:true,intensity:75};
- prefs=Object.assign(prefs,window.MEM_CENTRAL_PREFS?.celestial||{});
+function applyCentralCelestial(value){
+ const prefs=Object.assign({stars:true,twinkle:true,gate:true,intensity:75},value&&typeof value==='object'?value:{});
  document.body.classList.toggle('no-stars',!prefs.stars);
  document.body.classList.toggle('stars-still',!!prefs.stars&&!prefs.twinkle);
  document.body.classList.toggle('no-gate',!prefs.gate);
  document.documentElement.style.setProperty('--star-opacity',String(Math.max(0,Math.min(100,Number(prefs.intensity)||0))/100));
- $('stars-enabled').checked=!!prefs.stars;
- $('stars-twinkle').checked=!!prefs.twinkle;
- $('gate-enabled').checked=!!prefs.gate;
- $('celestial-intensity').value=String(prefs.intensity);
 }
-function saveCelestialPrefs(){
- const prefs={stars:$('stars-enabled').checked,twinkle:$('stars-twinkle').checked,gate:$('gate-enabled').checked,intensity:Number($('celestial-intensity').value)};
- window.MEM_SAVE_PREFERENCE?.('celestial',prefs).catch(error=>say('Réglages célestes non enregistrés dans Mon Univers : '+error.message));
- applyCelestialPrefs();
-}
-['stars-enabled','stars-twinkle','gate-enabled','celestial-intensity'].forEach(id=>$(id).addEventListener('input',saveCelestialPrefs));
-$('celestial-reset').onclick=()=>{window.MEM_SAVE_PREFERENCE?.('celestial',{stars:true,twinkle:true,gate:true,intensity:75}).catch(error=>say('Réinitialisation non enregistrée : '+error.message));applyCelestialPrefs();};
-applyCelestialPrefs();
-
-applyTheme();
 centralReady.then(()=>{
  const cp=window.MEM_CENTRAL_PREFS||{};
- if(translations[cp.language]){languageSelect.value=cp.language;applyLanguage(cp.language);}
- if(cp.appearance&&typeof cp.appearance==='object'){
-  if(themes.some(theme=>theme[1]===cp.appearance.couleur))prefs.couleur=cp.appearance.couleur;
-  if(['clair','sombre'].includes(cp.appearance.mode))prefs.mode=cp.appearance.mode;
-  original=cp.appearance.original===true;applyTheme();
- }
- applyCelestialPrefs();renderRadar();
+ if(translations[cp.language])applyLanguage(cp.language);
+ applyCentralAppearance(cp.appearance);
+ applyCentralCelestial(cp.celestial);
+ renderRadar();
 }).catch(error=>console.warn('Préférences centrales indisponibles',error));
 restoreMusicState().finally(() => {
  render();
