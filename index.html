@@ -6,8 +6,8 @@
 <title>Ma Musique</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#171735">
-<link rel="icon" href="./Logos%20Rodolphe%20Torres%20Tirado.jpeg" type="image/jpeg">
-<link rel="apple-touch-icon" href="./Logos%20Rodolphe%20Torres%20Tirado.jpeg">
+<link rel="icon" href="./Logo%20Rodolphe%20arrondi.JPG" type="image/jpeg">
+<link rel="apple-touch-icon" href="./Logo%20Rodolphe%20arrondi.JPG">
 <style>
 :root{
  color-scheme:light;
@@ -477,6 +477,31 @@ main{position:relative;z-index:1}
  #settings-dialog .celestial-option span{font-size:14px}
 }
 
+
+/* Navigation et bouton Lecteur sans aucun fond */
+#dock{
+ background:transparent!important;
+ border:0!important;
+ border-radius:0!important;
+ padding:0!important;
+ box-shadow:none!important;
+ backdrop-filter:none!important;
+}
+#dock button{
+ background:transparent!important;
+ color:#f4f1ff!important;
+ border:0!important;
+ box-shadow:none!important;
+ text-decoration:underline;
+ text-decoration-color:#b99cff;
+ text-decoration-thickness:2px;
+ text-underline-offset:7px;
+}
+#dock button:hover,#dock button:focus-visible{
+ background:transparent!important;
+ box-shadow:none!important;
+ color:#f3a6e2!important;
+}
 </style>
 <link rel="stylesheet" href="assets/folder-mosaic.css?v=1">
 <style id="ma-musique-fond-transparent-v1">
@@ -560,7 +585,7 @@ dialog::backdrop{background:transparent!important}
  <div class="celestial-gate" aria-hidden="true"></div>
  <div class="brand-line">
   <h2 class="header-title" data-i18n="brand">Ma Musique</h2>
-  <img class="logo-r" src="Logos%20Rodolphe%20Torres%20Tirado.jpeg" alt="Logo R de Rodolphe">
+  <img class="logo-r" src="Logo%20Rodolphe%20arrondi.JPG" alt="Logo R de Rodolphe">
  </div>
 </header>
 
