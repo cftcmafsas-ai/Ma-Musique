@@ -1544,7 +1544,7 @@ let lyricRequestId = 0;
 let lyricsTrackId = null;
 let lyricsPlainText = '';
 function lyricText(key){
- const lang=languageSelect.value || 'fr';
+ const lang=document.documentElement.lang || 'fr';
  return (translations[lang] && translations[lang][key]) || translations.fr[key] || key;
 }
 function resetLyrics(){
