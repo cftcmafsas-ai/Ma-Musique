@@ -18,11 +18,31 @@ try{
  publishUnavailable(error);
  return;
 }
+async function requestCentralAppSession(){
+ if(window.parent===window)return null;
+ let parentOrigin='';try{parentOrigin=new URL(document.referrer).origin;}catch{}
+ if(!['https://mon-univers.rodolphetorrestirado.com','https://www.mon-univers.rodolphetorrestirado.com'].includes(parentOrigin))return null;
+ const nonce=crypto.randomUUID();
+ return await new Promise(resolve=>{
+  let settled=false;
+  const finish=value=>{if(settled)return;settled=true;clearTimeout(timer);window.removeEventListener('message',listener);resolve(value);};
+  const listener=event=>{
+   if(event.source!==window.parent||event.origin!==parentOrigin)return;
+   const data=event.data||{};if(data.nonce!==nonce)return;
+   if(data.type==='MU_CENTRAL_APP_SESSION_RESPONSE'&&data.app==='ma-musique'&&data.token_hash&&data.otp_type==='magiclink')finish(data.token_hash);
+   else if(data.type==='MU_CENTRAL_APP_SESSION_ERROR')finish(null);
+  };
+  window.addEventListener('message',listener);
+  const timer=setTimeout(()=>finish(null),7000);
+  window.parent.postMessage({type:'MU_CENTRAL_APP_SESSION_REQUEST',nonce,app:'ma-musique'},parentOrigin);
+ });
+}
 async function check(){
  try{
   const params=new URLSearchParams(location.hash.slice(1));
   const centralAccess=params.get('mu_sso_access'),centralRefresh=params.get('mu_sso_refresh');
-  const tokenHash=params.get('token_hash'),type=params.get('type');
+  let tokenHash=params.get('token_hash');const type=params.get('type');
+  if(!centralAccess&&!(tokenHash&&type==='magiclink'))tokenHash=await requestCentralAppSession();
   // Une session déjà présente sur Ma Musique ne doit jamais empêcher
   // le transfert de la session centrale reçue depuis Mon Univers.
   // Le jeton SSO le plus récent est toujours prioritaire et remplace la session locale.
