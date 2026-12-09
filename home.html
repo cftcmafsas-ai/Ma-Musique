@@ -1,5 +1,59 @@
 <!doctype html><html lang="fr">
-<script>(function(){try{const p=new URLSearchParams(location.hash.slice(1));const t=p.get("mu_ai_trust_token");if(t){sessionStorage.setItem("mu_ai_trust_token",t);p.delete("mu_ai_trust_token");const rest=p.toString();history.replaceState(null,"",location.pathname+location.search+(rest?"#"+rest:""));}}catch(e){}})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mon Espace Musique</title><style>body{font:18px/1.6 system-ui;background:#121420;color:#f6f4fc;max-width:950px;margin:auto;padding:25px}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}a{color:#c5b4f3}nav a{display:block;border:1px solid #777;border-radius:18px;padding:24px;background:#1d2030;text-decoration:none}a:focus-visible{outline:3px solid #acd9f1}.small{font-size:15px;color:#babccd}</style><h1>Mon Espace Musique</h1><p>Choisissez votre espace.</p><nav aria-label="Espaces musicaux"><a href="index.html">Bibliothèque et lecteur personnel<br><span class="small">Fichiers audio ou liens directs, partage AirDrop/Bluetooth selon appareil, favoris et lecteur.</span></a><a href="playlists.html">Mes playlists et imports<br><span class="small">Créer plusieurs listes, ajouter des liens, importer TXT, JSON, M3U/M3U8 et tenter l’import Demus (.playlist).</span></a><a href="youtube.html">YouTube<br><span class="small">Lire une vidéo en collant son lien.</span></a><a href="radio.html">Radios en direct<br><span class="small">Rechercher, écouter et conserver vos stations favorites.</span></a></nav><h2>À savoir</h2><p>Changer de page arrête son lecteur. La bibliothèque de fichiers personnels est limitée à la session : quitter sa page peut perdre la sélection. Les playlists de références et les favoris radio sont conservés dans ce navigateur si le stockage est autorisé.</p><p>Les comptes Spotify, Deezer, Apple Music, YouTube et Demus ne sont pas connectés. Ajouter un lien ne récupère pas le contenu d’une playlist ni ses fichiers audio. Jamendo n’est pas encore intégré.</p><style>
+<script>(function(){try{const p=new URLSearchParams(location.hash.slice(1));const t=p.get("mu_ai_trust_token");if(t){sessionStorage.setItem("mu_ai_trust_token",t);p.delete("mu_ai_trust_token");const rest=p.toString();history.replaceState(null,"",location.pathname+location.search+(rest?"#"+rest:""));}}catch(e){}})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mon Espace Musique</title><style>body{font:18px/1.6 system-ui;background:#121420;color:#f6f4fc;max-width:950px;margin:auto;padding:25px}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}a{color:#c5b4f3}nav a{display:block;border:1px solid #777;border-radius:18px;padding:24px;background:#1d2030;text-decoration:none}a:focus-visible{outline:3px solid #acd9f1}.small{font-size:15px;color:#babccd}</style>
+<style id="ma-musique-fond-transparent-v1">
+/* Modèle visuel Ma Musique : image plein écran, interface totalement transparente. */
+html{min-height:100%;background:#090b1c!important}
+body{
+  min-height:100vh!important;
+  background-color:#090b1c!important;
+  background-image:url("https://raw.githubusercontent.com/cftcmafsas-ai/Ma-Musique/main/Modele%20Ma%20Musique.jpeg")!important;
+  background-position:center center!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+  background-attachment:fixed!important;
+  color:#fff!important;
+}
+body:after{display:none!important}
+main,header,.entete,.hero,.notice,.empty,.card,.autres,
+section,article,form,fieldset,dialog,
+.mon-univers-central-notice,.player,.source-block,
+#settings-dialog .celestial-settings,#settings-dialog .celestial-option,
+#player-dialog .youtube-player-container{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+.entete{border-color:transparent!important}
+h1,h2,h3,h4,p,small,.small,.muted,label,legend,strong,li,
+.mon-univers-central-notice,.mon-univers-central-notice strong{
+  color:#fff!important;
+}
+a{color:#e4d7ff!important}
+button,input,select,textarea,.link,
+#settings-dialog .celestial-option,
+#settings-dialog #celestial-reset{
+  color:#fff!important;
+  background:transparent!important;
+  background-color:transparent!important;
+  box-shadow:none!important;
+  border:1px solid rgba(255,255,255,.82)!important;
+}
+button[aria-pressed=true],button.primary,.primary{
+  color:#fff!important;
+  background:transparent!important;
+  border:1px solid #d6b8ff!important;
+}
+input::placeholder,textarea::placeholder{color:#eee8ff!important;opacity:1}
+:focus-visible{outline:2px solid #e8c8ff!important;outline-offset:3px}
+dialog{border:1px solid #d6b8ff!important;color:#fff!important}
+dialog::backdrop{background:transparent!important}
+.mon-univers-central-notice{border-color:rgba(255,255,255,.7)!important}
+@media(max-width:700px){body{background-attachment:scroll!important}}
+@media(prefers-reduced-motion:reduce){body:before{animation:none!important}}
+</style><h1>Mon Espace Musique</h1><p>Choisissez votre espace.</p><nav aria-label="Espaces musicaux"><a href="index.html">Bibliothèque et lecteur personnel<br><span class="small">Fichiers audio ou liens directs, partage AirDrop/Bluetooth selon appareil, favoris et lecteur.</span></a><a href="playlists.html">Mes playlists et imports<br><span class="small">Créer plusieurs listes, ajouter des liens, importer TXT, JSON, M3U/M3U8 et tenter l’import Demus (.playlist).</span></a><a href="youtube.html">YouTube<br><span class="small">Lire une vidéo en collant son lien.</span></a><a href="radio.html">Radios en direct<br><span class="small">Rechercher, écouter et conserver vos stations favorites.</span></a></nav><h2>À savoir</h2><p>Changer de page arrête son lecteur. La bibliothèque de fichiers personnels est limitée à la session : quitter sa page peut perdre la sélection. Les playlists de références et les favoris radio sont conservés dans ce navigateur si le stockage est autorisé.</p><p>Les comptes Spotify, Deezer, Apple Music, YouTube et Demus ne sont pas connectés. Ajouter un lien ne récupère pas le contenu d’une playlist ni ses fichiers audio. Jamendo n’est pas encore intégré.</p><style>
 #cp-panneau,#cp-bouton{box-sizing:border-box}
 #cp-bouton{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:52px;height:52px;padding:0;border-radius:50%;font-size:24px;line-height:1;box-shadow:0 2px 10px rgba(0,0,0,.3);z-index:9998;display:none}
 #cp-panneau{position:fixed;left:0;right:0;bottom:0;z-index:9999;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));background:#fff;color:#202538;border:1px solid #bcc3d4;border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.25);font:16px/1.4 system-ui,sans-serif;visibility:hidden;transform:translateY(110%);transition:transform .25s ease,visibility 0s linear .25s}
