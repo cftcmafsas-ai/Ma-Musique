@@ -594,13 +594,7 @@ dialog::backdrop{background:transparent!important}
 
 
 
-<dialog id="youtube-admin-dialog" aria-labelledby="youtube-admin-title">
- <div class="actions"><h2 id="youtube-admin-title" style="margin:0">Paramètres administrateur</h2><button id="youtube-admin-close" type="button">✕ Fermer</button></div>
- <p>Zone réservée au propriétaire. La clé API n’apparaît pas dans la page Découvrir et n’est pas demandée aux invités.</p>
- <div class="field"><label for="youtube-admin-key">Clé YouTube Data API v3</label><input id="youtube-admin-key" type="password" autocomplete="off" placeholder="Saisir ou remplacer la clé API"></div>
- <div class="actions"><button id="youtube-admin-save" class="primary" type="button">Enregistrer la clé</button><button id="youtube-admin-clear" type="button">Effacer la clé</button></div>
- <p id="youtube-admin-status" class="small" role="status" aria-live="polite"></p>
-</dialog>
+
 
 <dialog id="player-dialog" aria-labelledby="player-title">
  <div class="actions">
@@ -870,20 +864,7 @@ dialog::backdrop{background:transparent!important}
  </p>
 </section>
 
-<dialog id="youtube-password-dialog" aria-labelledby="youtube-password-title">
- <h2 id="youtube-password-title">Accès propriétaire</h2>
- <p>Saisissez votre mot de passe propriétaire pour accéder aux réglages administrateur.</p>
- <div class="field">
-  <label for="youtube-edit-password">Mot de passe</label>
-  <input id="youtube-edit-password" type="password" autocomplete="current-password"
-   placeholder="Votre mot de passe">
- </div>
- <p id="youtube-password-status" class="small" role="status" aria-live="polite"></p>
- <div class="actions">
-  <button id="youtube-password-confirm" class="primary" type="button">Vérifier</button>
-  <button id="youtube-password-cancel" type="button">Annuler</button>
- </div>
-</dialog>
+
 
 <dialog id="jamendo-password-dialog" aria-labelledby="jamendo-password-title">
  <h2 id="jamendo-password-title">Autorisation de modification</h2>
@@ -1656,46 +1637,6 @@ audio.addEventListener('loadedmetadata',()=>{if(lyricLines.length)renderLyricsAt
 
 /* YOUTUBE : recherche API et lecteur intégré officiel */
 function getYoutubeKey(){return String(window.MEM_CENTRAL_PREFS?.youtube_api_key||'');}
-const youtubePasswordDialog = $('youtube-password-dialog');
-const youtubePasswordInput = $('youtube-edit-password');
-const youtubePasswordStatus = $('youtube-password-status');
-const youtubeAdminDialog = $('youtube-admin-dialog');
-const youtubeAdminKeyInput = $('youtube-admin-key');
-
-$('youtube-admin-open').onclick = () => {
- youtubePasswordInput.value = '';
- youtubePasswordStatus.textContent = '';
- youtubePasswordDialog.showModal();
- youtubePasswordInput.focus();
-};
-$('youtube-password-cancel').onclick = () => youtubePasswordDialog.close();
-$('youtube-admin-close').onclick = () => youtubeAdminDialog.close();
-
-$('youtube-password-confirm').onclick = async () => {
- const password = youtubePasswordInput.value;
- if(!password){youtubePasswordStatus.textContent='Saisissez votre mot de passe.';return;}
- youtubePasswordStatus.textContent='Vérification en cours…';
- try{
-  const response=await fetch('/api/youtube-edit-auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password})});
-  const result=await response.json();
-  if(!response.ok||result.authorized!==true){youtubePasswordStatus.textContent=result.error||'Mot de passe refusé.';youtubePasswordInput.select();return;}
-  youtubePasswordDialog.close();
-  youtubeAdminKeyInput.value=getYoutubeKey();
-  $('youtube-admin-status').textContent='Accès propriétaire autorisé. La clé reste privée sur cet appareil.';
-  youtubeAdminDialog.showModal();
- }catch(error){youtubePasswordStatus.textContent='Impossible de vérifier le mot de passe. Réessayez.';}
-};
-youtubePasswordInput.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();$('youtube-password-confirm').click();}};
-$('youtube-admin-save').onclick=async()=>{
- const key=youtubeAdminKeyInput.value.trim();
- if(!key){$('youtube-admin-status').textContent='Collez la clé API avant de l’enregistrer.';return;}
- try{await window.MEM_SAVE_PREFERENCE('youtube_api_key',key);$('youtube-admin-status').textContent='Clé API enregistrée dans Mon Univers.';}
- catch(error){$('youtube-admin-status').textContent='Enregistrement central impossible : '+(error.message||'réessayez.');}
-};
-$('youtube-admin-clear').onclick=async()=>{
- try{await window.MEM_SAVE_PREFERENCE('youtube_api_key','');youtubeAdminKeyInput.value='';$('youtube-admin-status').textContent='Clé API effacée de Mon Univers.';}
- catch(error){$('youtube-admin-status').textContent='Suppression centrale impossible : '+(error.message||'réessayez.');}
-};
 
 function playYouTube(track){
  if(!track || !track.youtubeId) return;
