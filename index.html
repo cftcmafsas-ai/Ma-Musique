@@ -196,9 +196,11 @@ main{max-width:1180px;padding-top:30px}
 #settings-dialog select{width:100%;background:#171a38;color:#fff;border-color:#6659a6}
 #search{background:#171a38;border:2px solid #b99cff;color:#fff;box-shadow:inset 0 0 0 1px #ec8abd,0 0 12px #8f6cff55}
 .notice{background:#111832cc;border:2px solid #b99cff;color:#c9cbed;box-shadow:inset 0 0 0 1px #ec8abd,0 0 12px #8f6cff55}
-nav{padding:10px;border:1px solid #34385f;border-radius:18px;background:#11152dcc;position:sticky;top:8px;z-index:20;backdrop-filter:blur(16px)}
-nav button,.link,#dock button{background:#202448;color:#f4f1ff;border-color:#4b4d7e;transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
-nav button[aria-pressed=true],button[aria-pressed=true],.primary{background:linear-gradient(115deg,#d879b5,#9369f5 54%,#4b91ff);color:#fff;border-color:transparent;box-shadow:0 6px 22px #765aff44}
+nav{padding:10px 0;border:0;border-radius:0;background:transparent!important;position:sticky;top:8px;z-index:20;backdrop-filter:none!important;box-shadow:none}
+nav button,nav .link{background:transparent!important;color:#f4f1ff;border-color:transparent!important;box-shadow:none!important;transition:transform .2s ease,color .2s ease}
+nav button[aria-pressed=true]{background:transparent!important;color:#f3a6e2;border-color:transparent!important;box-shadow:none!important;text-decoration:underline;text-decoration-color:#b99cff;text-decoration-thickness:2px;text-underline-offset:7px}
+.link,#dock button{background:#202448;color:#f4f1ff;border-color:#4b4d7e;transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+button[aria-pressed=true],.primary{background:linear-gradient(115deg,#d879b5,#9369f5 54%,#4b91ff);color:#fff;border-color:transparent;box-shadow:0 6px 22px #765aff44}
 button:hover,.link:hover{transform:translateY(-2px);box-shadow:0 8px 22px #695aff35}button:active,.link:active{transform:scale(.98)}
 .hero{position:relative;overflow:hidden;min-height:330px;padding:34px 22px;background:linear-gradient(120deg,#211747ee,#122b50ee);border-color:#80517f;box-shadow:0 20px 55px #03061588,0 0 30px #d879b51c}
 .hero:before,.hero:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
