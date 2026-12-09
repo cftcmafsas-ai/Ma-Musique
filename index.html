@@ -477,6 +477,60 @@ main{position:relative;z-index:1}
 
 </style>
 <link rel="stylesheet" href="assets/folder-mosaic.css?v=1">
+<style id="ma-musique-fond-transparent-v1">
+/* Modèle visuel Ma Musique : image plein écran, interface totalement transparente. */
+html{min-height:100%;background:#090b1c!important}
+body{
+  min-height:100vh!important;
+  background-color:#090b1c!important;
+  background-image:url("https://raw.githubusercontent.com/cftcmafsas-ai/Ma-Musique/main/Modele%20Ma%20Musique.jpeg")!important;
+  background-position:center center!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+  background-attachment:fixed!important;
+  color:#fff!important;
+}
+body:after{display:none!important}
+main,header,.entete,.hero,.notice,.empty,.card,.autres,
+section,article,form,fieldset,dialog,
+.mon-univers-central-notice,.player,.source-block,
+#settings-dialog .celestial-settings,#settings-dialog .celestial-option,
+#player-dialog .youtube-player-container{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+.entete{border-color:transparent!important}
+h1,h2,h3,h4,p,small,.small,.muted,label,legend,strong,li,
+.mon-univers-central-notice,.mon-univers-central-notice strong{
+  color:#fff!important;
+}
+a{color:#e4d7ff!important}
+button,input,select,textarea,.link,
+#settings-dialog .celestial-option,
+#settings-dialog #celestial-reset{
+  color:#fff!important;
+  background:transparent!important;
+  background-color:transparent!important;
+  box-shadow:none!important;
+  border:1px solid rgba(255,255,255,.82)!important;
+}
+button[aria-pressed=true],button.primary,.primary{
+  color:#fff!important;
+  background:transparent!important;
+  border:1px solid #d6b8ff!important;
+}
+input::placeholder,textarea::placeholder{color:#eee8ff!important;opacity:1}
+:focus-visible{outline:2px solid #e8c8ff!important;outline-offset:3px}
+dialog{border:1px solid #d6b8ff!important;color:#fff!important}
+dialog::backdrop{background:transparent!important}
+.mon-univers-central-notice{border-color:rgba(255,255,255,.7)!important}
+@media(max-width:700px){body{background-attachment:scroll!important}}
+@media(prefers-reduced-motion:reduce){body:before{animation:none!important}}
+</style>
 </head>
 <body>
 <style id="mon-univers-central-notice">.mon-univers-central-notice{margin:14px auto;max-width:1180px;padding:13px 17px;border:1px solid #6b8ee6;border-radius:14px;background:linear-gradient(110deg,#14254a,#211b49);color:#eef5ff;font:500 14px/1.55 system-ui,sans-serif;box-shadow:0 8px 26px #0002}.mon-univers-central-notice strong{display:block;color:#9fe9ff;margin-bottom:3px}.mon-univers-central-notice a{color:#b9d9ff;font-weight:700;text-decoration:underline}@media(max-width:600px){.mon-univers-central-notice{margin:10px 12px;padding:11px 13px;font-size:12px}}</style>
