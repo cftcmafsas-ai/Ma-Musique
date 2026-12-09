@@ -90,8 +90,19 @@ sb.auth.onAuthStateChange(event=>{
  }
 });
 })();
-window.addEventListener('message', async event => {
- if(new URL(event.origin).hostname.replace(/^www\./,'')!=='mon-univers.rodolphetorrestirado.com'||event.source!==window.parent||event.data?.type!=='MU_CENTRAL_SIGNOUT')return;
- try{await sb.auth.signOut({scope:'local'});}catch(error){console.warn('Déconnexion locale Ma Musique',error);}
+let memSignoutTask=null;
+async function clearMaMusiqueSession(){
+ if(!memSignoutTask)memSignoutTask=window.MEM_SB?.auth.signOut({scope:'local'}).catch(error=>console.warn('Déconnexion locale Ma Musique',error)).finally(()=>{memSignoutTask=null;});
+ if(memSignoutTask)await memSignoutTask;
  window.dispatchEvent(new CustomEvent('mon-univers-signed-out'));
+}
+const memSignoutChannel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('mu-central-signout-v1'):null;
+memSignoutChannel?.addEventListener('message',event=>{
+ if(event.data?.type==='MU_CENTRAL_SIGNOUT')clearMaMusiqueSession();
+});
+window.addEventListener('message',event=>{
+ let host='';try{host=new URL(event.origin).hostname.replace(/^www\./,'')}catch{return}
+ if(host!=='mon-univers.rodolphetorrestirado.com'||event.source!==window.parent||event.data?.type!=='MU_CENTRAL_SIGNOUT')return;
+ memSignoutChannel?.postMessage({type:'MU_CENTRAL_SIGNOUT'});
+ clearMaMusiqueSession();
 });
